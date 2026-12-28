@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://5qg4trjb40k4"]
+
+[ext_resource type="Script" uid="uid://tifbo22x40b2" path="res://scripts/moving_plank.gd" id="1_la0b6"]
+[ext_resource type="Texture2D" uid="uid://eryqlmcr6vvg" path="res://assets/plank.png" id="1_ok2yn"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_la0b6"]
+size = Vector2(32, 7)
+
+[node name="moving_plank" type="StaticBody2D" unique_id=1450875790]
+script = ExtResource("1_la0b6")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1065618862]
+texture_filter = 1
+texture = ExtResource("1_ok2yn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2041363262]
+shape = SubResource("RectangleShape2D_la0b6")
+one_way_collision = true

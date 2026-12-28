@@ -1,0 +1,668 @@
+
+extends CharacterBody2D
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -220.0
+const JUMP_HOLD_FORCE = 800.0
+const MAX_JUMP_HOLD_TIME = 0.25
+const MAX_JUMPS = 2
+
+# DASH
+const DASH_SPEED = 1700.0
+const DASH_DURATION = 0.1
+const DASH_COOLDOWN = 1
+const GHOST_INTERVAL = 0.045
+const GHOST_DURATION = 0.22
+
+# WALL SLIDE
+const WALL_SLIDE_SPEED = 100.0
+const WALL_SLIDE_GRAVITY = 0.45
+
+# WALL JUMP
+const WALL_JUMP_HORIZONTAL = 400.0
+const WALL_JUMP_VERTICAL = -220.0
+const WALL_JUMP_LOCK_TIME = 0.12
+
+# GROUND SLIDE
+const SLIDE_SPEED = 400.0
+const SLIDE_DURATION = 0.45
+const SLIDE_FRICTION = 600.0
+const SLIDE_MIN_SPEED = 150.0
+const SLIDE_HITBOX_WIDTH = 28.0
+const SLIDE_HITBOX_HEIGHT = 12.0
+
+# JUMP BUFFER
+const JUMP_BUFFER_TIME = 0.12
+
+var ghost_timer := 0.0
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+var normal_hitbox_height := 0.0
+var normal_hitbox_size := Vector2.ZERO
+var normal_hitbox_position := Vector2.ZERO
+var slide_hitbox_active := false
+
+var jump_count := 0
+var jump_animation_started := false
+var jump_hold_timer := 0.0
+var jump_holding := false
+var jump_buffer_timer := 0.0
+
+var was_on_floor := true
+var landing := false
+
+var facing_direction := 1.0
+
+var is_dashing := false
+var dash_time_left := 0.0
+var dash_cooldown_left := 0.0
+var air_dash_used := false
+
+var is_wall_sliding := false
+var is_sliding := false
+var slide_timer := 0.0
+
+var wall_jump_lock_timer := 0.0
+
+var is_dead := false
+
+
+func _ready() -> void:
+	if collision_shape.shape == null:
+		push_error("A CollisionShape2D-nek nincs Shape beállítva!")
+		return
+
+	# Saját példány, hogy ne módosítsuk a többi karakter hitboxát.
+	collision_shape.shape = collision_shape.shape.duplicate()
+
+	if collision_shape.shape is RectangleShape2D:
+		normal_hitbox_size = collision_shape.shape.size
+		normal_hitbox_height = normal_hitbox_size.y
+		normal_hitbox_position = collision_shape.position
+	else:
+		push_error("A slide hitboxhoz RectangleShape2D szükséges!")
+	sprite.position.x = 0.0
+	
+
+
+func _physics_process(delta: float) -> void:
+
+		# HALÁL ALATTI MOZGÁS
+	if is_dead:
+		if not is_on_floor():
+			velocity.x = 0.0
+			velocity.y += get_gravity().y * delta
+		else:
+			velocity = Vector2.ZERO
+
+		move_and_slide()
+		return
+	
+	# Ha a slide véget ért, megpróbálunk felállni.
+	if slide_hitbox_active and not is_sliding:
+		set_slide_hitbox(false)
+		
+	# IDŐZÍTŐK
+	dash_cooldown_left = maxf(dash_cooldown_left - delta, 0.0)
+	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
+	wall_jump_lock_timer = maxf(wall_jump_lock_timer - delta, 0.0)
+
+	var direction := Input.get_axis("ui_left", "ui_right")
+
+	# IRÁNY
+	if not is_wall_sliding and not is_dashing and not is_sliding:
+		if direction != 0:
+			facing_direction = sign(direction)
+			sprite.flip_h = facing_direction < 0
+			
+			if facing_direction < 0:
+				sprite.position.x = -6.0
+			else:
+				sprite.position.x = 0.0
+
+	# TALAJON VISSZATÖLTÉS
+	if is_on_floor():
+		jump_count = 0
+		air_dash_used = false
+
+	# UGRÁS BUFFER
+	if Input.is_action_just_pressed("ui_accept"):
+		jump_buffer_timer = JUMP_BUFFER_TIME
+
+	if Input.is_action_just_released("ui_accept"):
+		jump_holding = false
+
+	# DASH INDÍTÁSA
+	if Input.is_action_just_pressed("dash") and not is_dashing and not is_sliding:
+		if dash_cooldown_left <= 0.0:
+			if is_on_floor() or not air_dash_used:
+				is_dashing = true
+				is_wall_sliding = false
+				dash_time_left = DASH_DURATION
+				dash_cooldown_left = DASH_COOLDOWN
+				jump_holding = false
+				jump_buffer_timer = 0.0
+
+				if not is_on_floor():
+					air_dash_used = true
+
+				ghost_timer = 0.0
+				velocity = Vector2(facing_direction * DASH_SPEED, 0.0)
+				create_dash_ghost()
+
+	# DASH KEZELÉSE
+	if is_dashing:
+		dash_time_left -= delta
+		velocity = Vector2(facing_direction * DASH_SPEED, 0.0)
+
+		ghost_timer += delta
+
+		if ghost_timer >= GHOST_INTERVAL:
+			ghost_timer = 0.0
+			create_dash_ghost()
+
+		if dash_time_left <= 0.0:
+			is_dashing = false
+			velocity.x = 0.0
+
+	# GROUND SLIDE INDÍTÁSA
+	if Input.is_action_just_pressed("slide") and not is_dashing and not is_sliding:
+		if is_on_floor() and absf(velocity.x) >= SLIDE_MIN_SPEED:
+			if set_slide_hitbox(true):
+				is_sliding = true
+				slide_timer = SLIDE_DURATION
+				velocity.x = facing_direction * SLIDE_SPEED
+				jump_holding = false
+				jump_buffer_timer = 0.0
+
+	# GROUND SLIDE KEZELÉSE
+	if is_sliding and not is_dashing:
+		slide_timer -= delta
+		
+		velocity.x = move_toward(
+			velocity.x,
+			0.0,
+			SLIDE_FRICTION * delta
+		)
+
+		if slide_timer <= 0.0 or not is_on_floor():
+			is_sliding = false
+			set_slide_hitbox(false)
+
+	# WALL SLIDE ÉRZÉKELÉS
+	is_wall_sliding = (
+		not is_on_floor()
+		and is_on_wall()
+		and velocity.y > 0.0
+		and not is_dashing
+		and not is_sliding
+	)
+
+	# WALL SLIDE ÉS SPRITE POZÍCIÓ
+	if is_wall_sliding:
+		var wall_normal := get_wall_normal()
+
+		facing_direction = -sign(wall_normal.x)
+		sprite.flip_h = facing_direction < 0
+
+	# Eredeti wall slide eltolás
+		sprite.position.x = wall_normal.x * 3.0
+		
+		if facing_direction < 0:
+			sprite.position.x = -5.0
+		else:
+			sprite.position.x = -4.0
+
+	else:
+	# Normál sprite pozíció irány szerint
+		if facing_direction < 0:
+			sprite.position.x = -7.0
+		else:
+			sprite.position.x = 0.0
+
+	# GRAVITÁCIÓ
+	if not is_on_floor() and not is_dashing:
+		var gravity_multiplier := 1.0
+
+		if is_wall_sliding:
+			gravity_multiplier = WALL_SLIDE_GRAVITY
+
+		velocity.y += get_gravity().y * gravity_multiplier * delta
+
+		if is_wall_sliding:
+			velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
+
+	# WALL JUMP
+	var wall_jump_started := false
+
+	if (
+		jump_buffer_timer > 0.0
+		and is_on_wall()
+		and not is_on_floor()
+		and not is_dashing
+		and not is_sliding
+	):
+		var wall_normal := get_wall_normal()
+
+		velocity.x = wall_normal.x * WALL_JUMP_HORIZONTAL
+		velocity.y = WALL_JUMP_VERTICAL
+
+		facing_direction = sign(velocity.x)
+		sprite.flip_h = facing_direction < 0
+
+		# Egy további levegőbeli ugrás marad.
+		jump_count = 1
+
+		jump_buffer_timer = 0.0
+		jump_hold_timer = 0.0
+		jump_holding = true
+		jump_animation_started = false
+
+		wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
+		is_wall_sliding = false
+		wall_jump_started = true
+
+	# NORMÁL UGRÁS ÉS DOUBLE JUMP
+	if (
+		jump_buffer_timer > 0.0
+		and not is_dashing
+		and not is_sliding
+		and not wall_jump_started
+	):
+		if jump_count < MAX_JUMPS:
+			velocity.y = JUMP_VELOCITY
+			jump_count += 1
+
+			jump_animation_started = false
+			jump_hold_timer = 0.0
+			jump_holding = true
+			jump_buffer_timer = 0.0
+			is_wall_sliding = false
+
+	# UGRÁSMAGASSÁG SZABÁLYOZÁSA
+	if jump_holding and not is_dashing and not is_sliding:
+		if (
+			Input.is_action_pressed("ui_accept")
+			and jump_hold_timer < MAX_JUMP_HOLD_TIME
+			and velocity.y < 0.0
+		):
+			velocity.y -= JUMP_HOLD_FORCE * delta
+			jump_hold_timer += delta
+		else:
+			jump_holding = false
+
+	# DASH MOZGÁS
+	if is_dashing:
+		velocity.x = facing_direction * DASH_SPEED
+
+	# SLIDE MOZGÁS
+	elif is_sliding:
+		# Normál sprite pozíció irány szerint
+		if facing_direction < 0:
+			sprite.position.x = 0.0
+		else:
+			sprite.position.x = -10.0
+		pass
+	
+	# SZŰK HELYEN MOZGÁS, AMÍG NEM TUD FELÁLLNI
+	elif slide_hitbox_active:
+		air_dash_used = true
+		jump_holding = true
+		landing = false
+		jump_count = 2
+		if direction != 0:
+			velocity.x = direction * SPEED * 0.45
+		else:
+			velocity.x = move_toward(
+				velocity.x,
+				0.0,
+				SPEED
+		)
+	# WALL JUMP LENDÜLET
+	elif wall_jump_lock_timer > 0.0:
+		pass
+
+	# NORMÁL MOZGÁS
+	else:
+		if direction != 0:
+			velocity.x = direction * SPEED
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, SPEED)
+
+	# HITBOX VÍZSZINTES TÜKRÖZÉSE
+	collision_shape.position.x = normal_hitbox_position.x
+	
+	# FIZIKAI MOZGÁS
+	move_and_slide()
+	
+	# WALL SLIDE FRISSÍTÉSE
+	is_wall_sliding = (
+		not is_on_floor()
+		and is_on_wall()
+		and velocity.y > 0.0
+		and not is_dashing
+		and not is_sliding
+	)
+
+	if is_wall_sliding:
+		var wall_normal := get_wall_normal()
+		facing_direction = -sign(wall_normal.x)
+		sprite.flip_h = facing_direction < 0
+		velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
+		air_dash_used = false
+		jump_holding = false
+		landing = true
+		jump_count = 0
+
+	# LAND ÉRZÉKELÉS
+	if not was_on_floor and is_on_floor():
+		landing = true
+		jump_count = 0
+		air_dash_used = false
+		jump_holding = false
+
+	was_on_floor = is_on_floor()
+
+	# ANIMÁCIÓK
+	update_animation()
+
+
+# HITBOX KEZELÉS
+# true = slide hitbox
+# false = normál hitbox
+
+func set_slide_hitbox(active: bool) -> bool:
+	if not collision_shape.shape is RectangleShape2D:
+		return false
+
+	var rectangle := collision_shape.shape as RectangleShape2D
+
+	if active:
+		if slide_hitbox_active:
+			return true
+
+		rectangle.size = Vector2(
+			SLIDE_HITBOX_WIDTH,
+			SLIDE_HITBOX_HEIGHT
+		)
+
+		collision_shape.position = Vector2(
+			normal_hitbox_position.x,
+			normal_hitbox_position.y
+			+ (normal_hitbox_size.y - SLIDE_HITBOX_HEIGHT) / 2.0
+		)
+
+		slide_hitbox_active = true
+		return true
+
+	# Megpróbálunk visszaállni normál méretre.
+	rectangle.size = normal_hitbox_size
+
+	collision_shape.position = Vector2(
+		normal_hitbox_position.x * facing_direction,
+		normal_hitbox_position.y
+	)
+
+	# Ha nincs hely felállni, visszaállítjuk a slide hitboxot.
+	if test_move(global_transform, Vector2.ZERO):
+		rectangle.size = Vector2(
+			SLIDE_HITBOX_WIDTH,
+			SLIDE_HITBOX_HEIGHT
+		)
+
+		collision_shape.position = Vector2(
+			normal_hitbox_position.x * facing_direction,
+			normal_hitbox_position.y
+			+ (normal_hitbox_size.y - SLIDE_HITBOX_HEIGHT) / 2.0
+		)
+
+		return false
+
+	slide_hitbox_active = false
+	return true
+
+
+func update_animation() -> void:
+	if sprite.sprite_frames == null:
+		return
+
+	# DASH
+	if is_dashing:
+		play_animation("dash")
+		return
+
+	# GROUND SLIDE
+	if is_sliding:
+		play_animation("slide")
+		return
+
+	# WALL SLIDE
+	if is_wall_sliding:
+		play_animation("wall_slide")
+		return
+
+	# LAND
+	if landing:
+		if sprite.animation == "land" and sprite.is_playing():
+			return
+
+		landing = false
+
+	# LEVEGŐBEN
+	if not is_on_floor():
+		if velocity.y < 0.0:
+			if jump_count == 2 and sprite.sprite_frames.has_animation("double_jump"):
+				play_animation("double_jump")
+
+			elif not jump_animation_started:
+				play_animation("jump")
+				jump_animation_started = true
+		else:
+			play_animation("fall")
+
+	# FÖLDÖN
+	else:
+		jump_animation_started = false
+	
+	# GUGGOLVA MOZGÁS, AMÍG NEM TUD FELÁLLNI
+		if slide_hitbox_active:
+			if absf(velocity.x) > 10.0:
+				play_animation("crouch_walk")
+			else:
+				play_animation("crouch_idle")
+	
+		elif absf(velocity.x) > 10.0:
+			play_animation("run")
+		else:
+			play_animation("idle")
+
+
+func play_animation(animation_name: String) -> void:
+	if sprite.sprite_frames == null:
+		return
+
+	if not sprite.sprite_frames.has_animation(animation_name):
+		return
+
+	if sprite.animation != animation_name or not sprite.is_playing():
+		sprite.play(animation_name)
+
+
+func create_dash_ghost() -> void:
+	if sprite.sprite_frames == null:
+		return
+
+	var ghost_texture = sprite.sprite_frames.get_frame_texture(
+		sprite.animation,
+		sprite.frame
+	)
+
+	if ghost_texture == null:
+		return
+
+	var ghost := Sprite2D.new()
+
+	ghost.texture = ghost_texture
+	ghost.centered = sprite.centered
+	ghost.offset = sprite.offset
+	ghost.flip_h = sprite.flip_h
+	ghost.flip_v = sprite.flip_v
+	ghost.scale = sprite.global_scale
+	ghost.rotation = sprite.global_rotation
+
+	ghost.modulate = Color(0.549, 0.541, 0.52, 0.651)
+	ghost.z_index = sprite.z_index - 1
+
+	get_tree().current_scene.add_child(ghost)
+	ghost.global_position = sprite.global_position
+
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+
+	tween.tween_property(
+		ghost,
+		"modulate:a",
+		0.0,
+		GHOST_DURATION
+	)
+
+	tween.parallel().tween_property(
+		ghost,
+		"scale",
+		ghost.scale * 0.85,
+		GHOST_DURATION
+	)
+
+	tween.tween_callback(ghost.queue_free)
+
+func die() -> void:
+	if is_dead:
+		return
+
+	is_dead = true
+
+	# Mozgási képességek leállítása
+	velocity.x = 0.0
+	is_dashing = false
+	is_sliding = false
+	is_wall_sliding = false
+	jump_holding = false
+
+	# A hitboxot NEM kapcsoljuk ki!
+	# Szükségünk van a talajjal való ütközésre.
+
+	# Halálanimáció
+	if sprite.sprite_frames.has_animation("death"):
+		sprite.play("death")
+	else:
+		var tween := create_tween()
+		tween.set_parallel(true)
+		tween.tween_property(sprite, "scale", Vector2.ZERO, 0.35)
+		tween.tween_property(sprite, "rotation", 1.2, 0.35)
+		tween.tween_property(sprite, "modulate:a", 0.0, 0.35)
+
+	create_death_particles()
+	shake_camera()
+
+	# Megvárjuk, amíg a karakter leér a talajra.
+	var fall_timer := 0.0
+
+	while not is_on_floor() and fall_timer < 5.0:
+		await get_tree().create_timer(0.05).timeout
+		fall_timer += 0.05
+
+	# Rövid várakozás a földet érés után.
+	await get_tree().create_timer(0.5).timeout
+
+	get_tree().reload_current_scene()
+
+
+func create_death_particles() -> void:
+	var effect := Node2D.new()
+	get_tree().current_scene.add_child(effect)
+	effect.global_position = global_position
+
+	var palette: Array[Color] = [
+		Color("990006ff"),
+		Color("dd3700ff"),
+		Color("ff806fff"),
+		Color("330800ff"),
+		Color("741500ff")
+	]
+
+	for i in range(14):
+		var pixel := Polygon2D.new()
+
+		pixel.polygon = PackedVector2Array([
+			Vector2(0, 0),
+			Vector2(4, 0),
+			Vector2(4, 4),
+			Vector2(0, 4)
+		])
+
+		pixel.color = palette[randi() % palette.size()]
+		pixel.position = Vector2.ZERO
+
+		effect.add_child(pixel)
+
+		var angle := TAU * float(i) / 14.0
+		var distance := randf_range(18.0, 42.0)
+
+		var target_position := Vector2(
+			cos(angle) * distance,
+			sin(angle) * distance
+		)
+
+		var tween := create_tween()
+		tween.set_parallel(true)
+
+		tween.tween_property(
+			pixel,
+			"position",
+			target_position,
+			0.45
+		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+		tween.tween_property(
+			pixel,
+			"modulate:a",
+			0.0,
+			0.45
+		)
+
+	get_tree().create_timer(0.6).timeout.connect(
+		effect.queue_free
+	)
+
+
+func shake_camera() -> void:
+	var camera := get_viewport().get_camera_2d()
+
+	if camera == null:
+		return
+
+	var original_offset := camera.offset
+	var tween := create_tween()
+
+	for i in range(5):
+		var shake := Vector2(
+			randf_range(-5.0, 5.0),
+			randf_range(-4.0, 4.0)
+		)
+
+		tween.tween_property(
+			camera,
+			"offset",
+			original_offset + shake,
+			0.04
+		)
+
+	tween.tween_property(
+		camera,
+		"offset",
+		original_offset,
+		0.08
+	)

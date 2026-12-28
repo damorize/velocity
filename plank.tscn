@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://qt3gys5xw2vr"]
+
+[ext_resource type="Texture2D" uid="uid://eryqlmcr6vvg" path="res://assets/plank.png" id="1_pkcor"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5j5ma"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5j5ma"]
+size = Vector2(32, 7)
+
+[node name="Plank" type="StaticBody2D" unique_id=1140824045]
+physics_material_override = SubResource("PhysicsMaterial_5j5ma")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1780001433]
+shape = SubResource("RectangleShape2D_5j5ma")
+one_way_collision = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=225481446]
+texture_filter = 1
+texture = ExtResource("1_pkcor")

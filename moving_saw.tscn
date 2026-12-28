@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://o87hsygdhuq"]
+
+[ext_resource type="Script" uid="uid://c6vh1sdf6hhhu" path="res://scripts/moving_saw.gd" id="1_yafdi"]
+[ext_resource type="Texture2D" uid="uid://bkkt5vrxmmc8j" path="res://assets/MovingSaw.png" id="2_tydlw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_5j5ma"]
+radius = 16.0
+
+[node name="MovingSaw" type="Area2D" unique_id=1632059312]
+collision_layer = 2
+script = ExtResource("1_yafdi")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1472643272]
+texture_filter = 1
+texture = ExtResource("2_tydlw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=36349748]
+shape = SubResource("CircleShape2D_5j5ma")

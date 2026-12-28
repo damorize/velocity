@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://bn1huwmm03fd"]
+
+[ext_resource type="Script" uid="uid://dgbyqxtsll1q1" path="res://scripts/MainMenu.gd" id="1_06t4h"]
+[ext_resource type="Texture2D" uid="uid://cvx1mug8qh4h3" path="res://assets/Gótikus anime játékfőmenü vérholddal.png" id="2_7vrkn"]
+[ext_resource type="Texture2D" uid="uid://c2w0204ecjp2m" path="res://assets/Start.png" id="3_jix8l"]
+[ext_resource type="Texture2D" uid="uid://b1bei3xf8ybpe" path="res://assets/Start_hoverd.png" id="4_glbon"]
+[ext_resource type="Texture2D" uid="uid://bwbg5ktovwel8" path="res://assets/Options.png" id="5_nlkkf"]
+[ext_resource type="Texture2D" uid="uid://b0ht8i0rjprql" path="res://assets/Options_hoverd.png" id="6_qe12f"]
+[ext_resource type="Texture2D" uid="uid://begbe1oyd5iu5" path="res://assets/Exit.png" id="7_8qtwp"]
+[ext_resource type="Texture2D" uid="uid://cew0ghicjbb24" path="res://assets/Exit_hoverd.png" id="8_dy7ct"]
+
+[node name="MainMenu" type="Control" unique_id=479456803]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_06t4h")
+
+[node name="OptionsPanel" type="PanelContainer" parent="." unique_id=1762155432]
+z_index = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OptionsBox" type="VBoxContainer" parent="OptionsPanel" unique_id=1202784411]
+layout_mode = 2
+
+[node name="OptionsTitle" type="Label" parent="OptionsPanel/OptionsBox" unique_id=1677312733]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="OptionsPanel/OptionsBox" unique_id=1270871653]
+layout_mode = 2
+text = "Master Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/OptionsBox" unique_id=525279705]
+layout_mode = 2
+max_value = 300.0
+
+[node name="BackButton" type="Button" parent="OptionsPanel/OptionsBox" unique_id=325094158]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Back"
+
+[node name="StartButton" type="TextureButton" parent="." unique_id=832595934]
+z_index = 1
+texture_filter = 1
+layout_mode = 0
+offset_left = 852.0
+offset_top = 371.0
+offset_right = 1029.0
+offset_bottom = 443.0
+texture_normal = ExtResource("3_jix8l")
+texture_hover = ExtResource("4_glbon")
+stretch_mode = 4
+
+[node name="Background" type="TextureRect" parent="." unique_id=1460706990]
+layout_mode = 0
+offset_right = 1277.5431
+offset_bottom = 719.0
+mouse_filter = 2
+texture = ExtResource("2_7vrkn")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="OptionsButton" type="TextureButton" parent="." unique_id=530527740]
+z_index = 1
+texture_filter = 1
+layout_mode = 0
+offset_left = 852.0
+offset_top = 458.0
+offset_right = 1029.0
+offset_bottom = 531.0
+texture_normal = ExtResource("5_nlkkf")
+texture_hover = ExtResource("6_qe12f")
+stretch_mode = 4
+
+[node name="ExitButton" type="TextureButton" parent="." unique_id=219779930]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture_normal = ExtResource("7_8qtwp")
+texture_hover = ExtResource("8_dy7ct")

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cg84gowabxwim"]
+
+[ext_resource type="Texture2D" uid="uid://1blcgibge3oc" path="res://assets/Spike_ball.png" id="2_h3chb"]
+[ext_resource type="Script" uid="uid://b3a5vqnkp1dsi" path="res://scripts/death_block.gd" id="2_pluig"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_piypp"]
+size = Vector2(32, 32)
+
+[node name="DeathBlock" type="Area2D" unique_id=1278799855]
+script = ExtResource("2_pluig")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1826077064]
+shape = SubResource("RectangleShape2D_piypp")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1075351917]
+texture_filter = 1
+texture = ExtResource("2_h3chb")
