@@ -12,6 +12,8 @@ const BUTTON_DELAY := 0.6
 # Statikus, hogy a halál utáni újratöltést túlélje.
 static var checkpoint_index := 0
 
+var is_cancelled := false
+
 @onready var player: CharacterBody2D = $player
 @onready var checkpoints: Array[Node] = $Checkpoints.get_children()
 @onready var end_window: CanvasLayer = $EndWindow
@@ -20,6 +22,7 @@ static var checkpoint_index := 0
 
 
 func _ready() -> void:
+	add_to_group("level_progress")
 	$Cel.reached.connect(finish)
 	play_button.pressed.connect(load_scene.bind(FIRST_LEVEL_SCENE))
 	main_menu_button.pressed.connect(load_scene.bind(MAIN_MENU_SCENE))
@@ -32,7 +35,7 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 	# Kilépéskor a következő tutorial elölről indul, halálkor nem.
-	if not player.is_dead:
+	if not player.is_dead or is_cancelled:
 		checkpoint_index = 0
 
 
@@ -45,6 +48,11 @@ func _physics_process(_delta: float) -> void:
 		and player.global_position.x >= checkpoints[checkpoint_index + 1].global_position.x
 	):
 		checkpoint_index += 1
+
+
+# A szünetmenü hívja újrakezdéskor és kilépéskor.
+func cancel_run() -> void:
+	is_cancelled = true
 
 
 func finish() -> void:

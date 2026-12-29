@@ -2,29 +2,14 @@
 
 [ext_resource type="FontFile" uid="uid://bck7ee4y50dyx" path="res://assets/menu/menu_font.fnt" id="font"]
 [ext_resource type="Texture2D" uid="uid://cdbonofui3fkk" path="res://assets/menu/button.png" id="t_btn"]
+[ext_resource type="Texture2D" uid="uid://ddjv60ogcv2u1" path="res://assets/menu/checkbox_off.png" id="t_chk_off"]
+[ext_resource type="Texture2D" uid="uid://bbr8c13iwvuvx" path="res://assets/menu/checkbox_on.png" id="t_chk_on"]
 [ext_resource type="Texture2D" uid="uid://c07mmrvk4hfcy" path="res://assets/menu/button_disabled.png" id="t_dis"]
 [ext_resource type="Texture2D" uid="uid://f0adve12baci" path="res://assets/menu/slider_fill.png" id="t_fill"]
 [ext_resource type="Texture2D" uid="uid://crycpxkskgp81" path="res://assets/menu/button_focus.png" id="t_focus"]
 [ext_resource type="Texture2D" uid="uid://c3dbyd7y2q5ms" path="res://assets/menu/slider_groove.png" id="t_groove"]
 [ext_resource type="Texture2D" uid="uid://bxc7w6k8ql5lw" path="res://assets/menu/panel.png" id="t_panel"]
 [ext_resource type="Texture2D" uid="uid://dj0t8stvy6x48" path="res://assets/menu/slider_saw.png" id="t_saw"]
-[ext_resource type="Texture2D" path="res://assets/menu/checkbox_off.png" id="t_chk_off"]
-[ext_resource type="Texture2D" path="res://assets/menu/checkbox_on.png" id="t_chk_on"]
-
-[sub_resource type="StyleBoxEmpty" id="chk"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="chk_focus"]
-draw_center = false
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 1, 1, 1)
-anti_aliasing = false
 
 [sub_resource type="StyleBoxTexture" id="btn_disabled"]
 content_margin_left = 18.0
@@ -70,6 +55,21 @@ texture_margin_top = 12.0
 texture_margin_right = 12.0
 texture_margin_bottom = 14.0
 modulate_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="chk_focus"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="chk"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="fill"]
 content_margin_left = 4.0

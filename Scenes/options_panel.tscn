@@ -42,6 +42,11 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "Show FPS"
 
+[node name="GhostCheckBox" type="CheckBox" parent="Box"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Show best time ghost"
+
 [node name="BackButton" type="Button" parent="Box"]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2

@@ -1,28 +1,29 @@
 extends CanvasLayer
 
-# Visszaszámlálás a pálya elején, stopper játék közben, eredmény a célban.
-# A visszaszámlálás és az eredmény alatt az egész pálya szünetel.
+# Stopper és eredmény. Az óra akkor indul, amikor a játékos kilép a
+# startmezőből, és halál után is fut tovább. Csak a Restart, a Retry és
+# a menübe kilépés nullázza.
 
 const BestTimes := preload("res://scripts/best_times.gd")
+const Ghost := preload("res://scripts/ghost.gd")
 const MAIN_MENU_SCENE = "res://Scenes/main_menu.tscn"
 
-## Innen számol vissza a pálya elején.
-@export_range(1, 10) var countdown_from: int = 3
-
-const GO_TIME := 0.6
 # Aki ugrálva ér célba, ne nyomja meg azonnal véletlenül a gombot.
 const BUTTON_DELAY := 0.6
 
 const COLOR_BETTER := Color("6fe05a")
 const COLOR_WORSE := Color("ff6b5e")
 
-enum State { COUNTDOWN, RUNNING, FINISHED }
+enum State { WAITING, RUNNING, FINISHED }
 
-var state := State.COUNTDOWN
-var countdown_left := 0.0
+# A halál utáni újratöltésen ez viszi át a futó órát és a szellemet.
+static var carried_run := {}
+
+var state := State.WAITING
 var time := 0.0
+# A legjobb futás visszajátszása, és a mostani felvétele.
+var ghost: Ghost = null
 
-@onready var countdown_label: Label = $Countdown
 @onready var time_label: Label = $Time
 @onready var result: Control = $Result
 @onready var result_time: Label = $Result/Center/Panel/Box/ResultTime
@@ -34,62 +35,82 @@ var time := 0.0
 
 func _ready() -> void:
 	add_to_group("idomero")
+	add_to_group("level_progress")
 	retry_button.pressed.connect(_on_retry_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 
 	result.hide()
 	time_label.text = BestTimes.format(0)
-	countdown_left = countdown_from
-	show_countdown_text(str(countdown_from))
-	get_tree().paused = true
+	# A pálya ilyenkor még épül, ezért csak utána folytatjuk.
+	set_up_run.call_deferred()
 
 
-# A szünet ne maradjon bekapcsolva, ha a pálya bezárul.
 func _exit_tree() -> void:
+	# A szünet ne maradjon bekapcsolva, ha a pálya bezárul.
 	get_tree().paused = false
+
+	# Halálkor tölt újra a pálya: a futás megy tovább.
+	if state == State.RUNNING and ghost != null and ghost.player.is_dead:
+		carried_run = {
+			"level_path": ghost.level_path,
+			"time": time,
+			"ghost": ghost.get_progress(),
+		}
 
 
 func _physics_process(delta: float) -> void:
-	match state:
-		State.COUNTDOWN:
-			update_countdown(delta)
-
-		State.RUNNING:
-			# A szünetmenü alatt a stopper is áll.
-			if not get_tree().paused:
-				time += delta
-				time_label.text = BestTimes.format(get_hundredths())
-
-
-func update_countdown(delta: float) -> void:
-	countdown_left -= delta
-
-	if countdown_left <= 0.0:
-		start_race()
+	# A szünetmenü alatt a stopper is áll.
+	if state != State.RUNNING or get_tree().paused:
 		return
 
-	var number := str(ceili(countdown_left))
+	time += delta
 
-	if countdown_label.text != number:
-		show_countdown_text(number)
+	if ghost != null:
+		ghost.advance()
+
+	time_label.text = BestTimes.format(get_hundredths())
 
 
-func start_race() -> void:
+# Halál után folytatja a futást, különben a startmezőre vár.
+func set_up_run() -> void:
+	create_ghost()
+
+	var run := carried_run
+	carried_run = {}
+
+	if ghost != null and run.get("level_path") == ghost.level_path:
+		time = run.time
+		ghost.set_progress(run.ghost)
+		time_label.text = BestTimes.format(get_hundredths())
+		start_run()
+	elif get_tree().get_first_node_in_group("start") == null:
+		push_warning("Nincs Start mező a pályán, az óra azonnal indul.")
+		start_run()
+
+
+# A startmező hívja. Ha már fut az óra, nem csinál semmit.
+func start_run() -> void:
+	if state != State.WAITING:
+		return
+
 	state = State.RUNNING
-	get_tree().paused = false
-	show_countdown_text("GO!")
-
-	var tween := create_tween()
-	tween.tween_property(countdown_label, "modulate:a", 0.0, GO_TIME)
-	tween.tween_callback(countdown_label.hide)
+	get_tree().call_group("start", "mark_used")
 
 
-# Minden szám nagyban ugrik be, aztán a helyére zsugorodik.
-func show_countdown_text(text: String) -> void:
-	countdown_label.text = text
-	countdown_label.pivot_offset = countdown_label.size / 2.0
-	countdown_label.scale = Vector2.ONE * 1.5
-	create_tween().tween_property(countdown_label, "scale", Vector2.ONE, 0.2)
+# Újrakezdés vagy kilépés: a következő betöltés nulláról indul.
+func cancel_run() -> void:
+	state = State.WAITING
+
+
+func create_ghost() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+
+	if not player is CharacterBody2D:
+		return
+
+	ghost = Ghost.new()
+	ghost.setup(player, get_tree().current_scene.scene_file_path)
+	get_parent().add_child(ghost)
 
 
 # A cél hívja meg, amikor a játékos beleér.
@@ -100,7 +121,6 @@ func finish() -> void:
 	state = State.FINISHED
 	get_tree().paused = true
 
-	countdown_label.hide()
 	time_label.hide()
 	show_result()
 	result.show()
@@ -131,6 +151,9 @@ func show_result() -> void:
 		set_difference("Same as best!", COLOR_BETTER)
 	else:
 		set_difference("+" + BestTimes.format(hundredths - best), COLOR_WORSE)
+
+	if ghost != null:
+		ghost.save_if_better(hundredths)
 
 	BestTimes.submit(level_path, hundredths)
 	best_label.text = "Best " + BestTimes.format(BestTimes.get_best(level_path))

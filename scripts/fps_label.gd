@@ -4,13 +4,11 @@ extends Label
 # a főmenüben és a pályák szünetmenüjében. Külön CanvasLayeren van,
 # így zárt ablaknál is látszik.
 
-const SAVE_PATH := "user://settings.cfg"
-const SECTION := "display"
-const KEY := "show_fps"
+const Settings := preload("res://scripts/settings.gd")
 
 
 func _ready() -> void:
-	visible = load_file().get_value(SECTION, KEY, true) == true
+	visible = Settings.is_on(Settings.SHOW_FPS)
 
 
 func _process(_delta: float) -> void:
@@ -20,18 +18,4 @@ func _process(_delta: float) -> void:
 # Be- vagy kikapcsolja, és megjegyzi a következő indításra is.
 func set_shown(shown: bool) -> void:
 	visible = shown
-
-	var file := load_file()
-	file.set_value(SECTION, KEY, shown)
-
-	var error := file.save(SAVE_PATH)
-
-	if error != OK:
-		push_error("Nem sikerült menteni a beállítást: " + error_string(error))
-
-
-# Ha még nincs mentés, üres fájlt ad vissza.
-func load_file() -> ConfigFile:
-	var file := ConfigFile.new()
-	file.load(SAVE_PATH)
-	return file
+	Settings.set_on(Settings.SHOW_FPS, shown)

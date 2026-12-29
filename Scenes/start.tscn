@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/start.gd" id="1_start"]
+[ext_resource type="Texture2D" path="res://assets/start_mezo.png" id="2_start"]
+[ext_resource type="Theme" path="res://themes/menu_theme.tres" id="3_theme"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_start"]
+size = Vector2(48, 320)
+
+[node name="Start" type="Area2D"]
+z_index = -1
+script = ExtResource("1_start")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -144)
+shape = SubResource("RectangleShape2D_start")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -16)
+texture = ExtResource("2_start")
+
+[node name="Label" type="Label" parent="."]
+texture_filter = 1
+offset_left = -40.0
+offset_top = -66.0
+offset_right = 40.0
+offset_bottom = -50.0
+theme = ExtResource("3_theme")
+theme_override_colors/font_color = Color(0.435, 0.878, 0.353, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "Start"
+horizontal_alignment = 1

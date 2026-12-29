@@ -45,6 +45,11 @@ custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 text = "Resume"
 
+[node name="RestartButton" type="Button" parent="Center/Panel/Box"]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+text = "Restart"
+
 [node name="OptionsButton" type="Button" parent="Center/Panel/Box"]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2

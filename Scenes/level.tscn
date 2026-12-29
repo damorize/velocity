@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/turret.tscn" id="17_nngtn"]
 [ext_resource type="PackedScene" path="res://Scenes/idomero.tscn" id="18_idome"]
 [ext_resource type="PackedScene" path="res://Scenes/cel.tscn" id="19_00k4y"]
+[ext_resource type="PackedScene" path="res://Scenes/start.tscn" id="20_start"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_h6smj"]
 texture = ExtResource("1_oqgf2")
@@ -100,6 +101,9 @@ rotation = 4.712389
 
 [node name="Plank" parent="." unique_id=1140824045 instance=ExtResource("4_pa6b8")]
 position = Vector2(-368, 700.5)
+
+[node name="Start" parent="." instance=ExtResource("20_start")]
+position = Vector2(-198, 784)
 
 [node name="player" parent="." unique_id=1519703281 instance=ExtResource("5_crh0w")]
 position = Vector2(-194, 747)
