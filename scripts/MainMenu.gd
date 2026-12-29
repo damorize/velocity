@@ -1,7 +1,7 @@
 
 extends Control
 
-const GAME_SCENE = "res://level.tscn"
+const GAME_SCENE = "res://Scenes/level.tscn"
 
 @onready var start_button: TextureButton = $StartButton
 @onready var options_button: TextureButton = $OptionsButton

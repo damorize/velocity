@@ -1,5 +1,4 @@
-
-extends StaticBody2D
+extends AnimatableBody2D
 
 
 @export_group("Movement")
