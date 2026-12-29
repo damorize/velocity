@@ -24,6 +24,10 @@ func _exit_tree() -> void:
 
 # Nyitott Options ablaknál az ablak kezeli le előbb a visszalépést.
 func _input(event: InputEvent) -> void:
+	# Visszaszámláláskor és az eredménynél más állította meg a játékot.
+	if get_tree().paused and not visible:
+		return
+
 	if is_pause_event(event):
 		get_viewport().set_input_as_handled()
 		set_paused(not visible)

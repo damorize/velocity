@@ -31,7 +31,8 @@ const SLIDE_DURATION = 0.45
 const SLIDE_FRICTION = 600.0
 const SLIDE_MIN_SPEED = 150.0
 const SLIDE_HITBOX_WIDTH = 28.0
-const SLIDE_HITBOX_HEIGHT = 12.0
+# A lelógó tüskék alatt 16 pixel hely van, ennél legyen alacsonyabb.
+const SLIDE_HITBOX_HEIGHT = 14.0
 
 # CROUCH
 # A guggoló sprite magasságához igazítva, a szélesség a normál hitboxé.
@@ -72,6 +73,9 @@ var dash_cooldown_left := 0.0
 var air_dash_used := false
 
 var is_wall_sliding := false
+# Melyik oldalon csúszott utoljára (-1 bal, 1 jobb, 0 = nem csúszik).
+# Hézagos falon ezzel találja meg újra a falat a hézag után.
+var wall_slide_side := 0.0
 var is_sliding := false
 var slide_timer := 0.0
 
@@ -138,11 +142,6 @@ func _physics_process(delta: float) -> void:
 		if direction != 0:
 			facing_direction = sign(direction)
 			sprite.flip_h = facing_direction < 0
-			
-			if facing_direction < 0:
-				sprite.position.x = -6.0
-			else:
-				sprite.position.x = 0.0
 
 	# TALAJON VISSZATÖLTÉS
 	if is_on_floor():
@@ -238,18 +237,15 @@ func _physics_process(delta: float) -> void:
 		facing_direction = -sign(wall_normal.x)
 		sprite.flip_h = facing_direction < 0
 
-	# Eredeti wall slide eltolás
-		sprite.position.x = wall_normal.x * 3.0
-		
 		if facing_direction < 0:
-			sprite.position.x = -5.0
+			sprite.position.x = -4.0
 		else:
 			sprite.position.x = -4.0
 
 	else:
 	# Normál sprite pozíció irány szerint
 		if facing_direction < 0:
-			sprite.position.x = -7.0
+			sprite.position.x = -8.0
 		else:
 			sprite.position.x = 0.0
 
@@ -339,10 +335,9 @@ func _physics_process(delta: float) -> void:
 	elif is_sliding:
 		# Normál sprite pozíció irány szerint
 		if facing_direction < 0:
-			sprite.position.x = 0.0
+			sprite.position.x = 2.0
 		else:
 			sprite.position.x = -10.0
-		pass
 	
 	# SZŰK HELYEN MOZGÁS, AMÍG NEM TUD FELÁLLNI
 	elif slide_hitbox_active:
@@ -363,10 +358,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		if direction != 0:
 			velocity.x = direction * SPEED
-		elif is_wall_sliding:
-			velocity.x = -get_wall_normal().x * WALL_STICK_SPEED
+		elif is_wall_beside(delta):
+			velocity.x = wall_slide_side * WALL_STICK_SPEED
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, SPEED)
+
+	# Aki irányít, ugrik, dashel vagy talajt ért, az elengedte a falat.
+	if (
+		direction != 0
+		or is_on_floor()
+		or is_dashing
+		or velocity.y < 0.0
+	):
+		wall_slide_side = 0.0
 
 	# HITBOX VÍZSZINTES TÜKRÖZÉSE
 	collision_shape.position.x = normal_hitbox_position.x
@@ -391,6 +395,7 @@ func _physics_process(delta: float) -> void:
 		var wall_normal := get_wall_normal()
 		facing_direction = -sign(wall_normal.x)
 		sprite.flip_h = facing_direction < 0
+		wall_slide_side = facing_direction
 		velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
 		air_dash_used = false
 		jump_holding = false
@@ -410,6 +415,21 @@ func _physics_process(delta: float) -> void:
 	update_animation()
 
 
+# Van-e még fal azon az oldalon, ahol csúszott?
+# A következő lépés helyén is megnézzük, különben a fal végénél
+# a hézagba tolnánk a játékost, és megállna az alatta lévő peremen.
+func is_wall_beside(delta: float) -> bool:
+	if wall_slide_side == 0.0 or is_on_floor() or velocity.y <= 0.0:
+		return false
+
+	var side := Vector2(wall_slide_side, 0.0)
+	var next_transform := global_transform.translated(
+		Vector2(0.0, velocity.y * delta)
+	)
+
+	return test_move(global_transform, side) and test_move(next_transform, side)
+
+
 # HITBOX KEZELÉS
 # true = slide hitbox
 # false = normál hitbox, vagy ha nincs hely felállni, akkor guggoló hitbox
@@ -418,28 +438,43 @@ func set_slide_hitbox(active: bool) -> bool:
 	if not collision_shape.shape is RectangleShape2D:
 		return false
 
+	var wide_size := Vector2(SLIDE_HITBOX_WIDTH, SLIDE_HITBOX_HEIGHT)
+	var narrow_size := Vector2(normal_hitbox_size.x, SLIDE_HITBOX_HEIGHT)
+
 	if active:
 		if not slide_hitbox_active:
-			apply_hitbox_size(Vector2(SLIDE_HITBOX_WIDTH, SLIDE_HITBOX_HEIGHT))
+			# Fal mellett a széles hitbox a falba lógna, ott keskeny marad.
+			if not try_hitbox_size(wide_size):
+				apply_hitbox_size(narrow_size)
+
 			slide_hitbox_active = true
 
 		return true
 
 	# Megpróbálunk felállni.
-	apply_hitbox_size(normal_hitbox_size)
-
-	if not test_move(global_transform, Vector2.ZERO):
+	if try_hitbox_size(normal_hitbox_size):
 		slide_hitbox_active = false
 		return true
 
 	# Nincs hely felállni: guggolás.
-	apply_hitbox_size(Vector2(normal_hitbox_size.x, CROUCH_HITBOX_HEIGHT))
-
 	# Ha még guggolni sem fér el, marad a lapos slide hitbox.
-	if test_move(global_transform, Vector2.ZERO):
-		apply_hitbox_size(Vector2(SLIDE_HITBOX_WIDTH, SLIDE_HITBOX_HEIGHT))
+	if not try_hitbox_size(Vector2(normal_hitbox_size.x, CROUCH_HITBOX_HEIGHT)):
+		if not try_hitbox_size(wide_size):
+			apply_hitbox_size(narrow_size)
 
 	return false
+
+
+# Beállítja a méretet, és megnézi, hogy tényleg elfér-e.
+# A pár pixeles átfedés is foglaltnak számít, különben a motor
+# kilökné a játékost a falból.
+func try_hitbox_size(new_size: Vector2) -> bool:
+	apply_hitbox_size(new_size)
+
+	# Kicsit megemelve vizsgáljuk, hogy a talaj ne számítson akadálynak.
+	var test_transform := global_transform.translated(Vector2(0.0, -0.1))
+
+	return not test_move(test_transform, Vector2.ZERO, null, 0.001, true)
 
 
 # Átméretezi a hitboxot úgy, hogy az alja (a talp) a helyén maradjon.

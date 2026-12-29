@@ -2,6 +2,8 @@ extends "res://scripts/menu_window.gd"
 
 @onready var volume_value: Label = $Box/VolumeRow/VolumeValue
 @onready var volume_slider: HSlider = $Box/VolumeSlider
+@onready var fps_check_box: CheckBox = $Box/FpsCheckBox
+@onready var fps_label: Label = $FpsCounter/FpsLabel
 @onready var back_button: Button = $Box/BackButton
 
 @onready var master_bus := AudioServer.get_bus_index("Master")
@@ -9,6 +11,7 @@ extends "res://scripts/menu_window.gd"
 
 func _ready() -> void:
 	volume_slider.value_changed.connect(_on_volume_changed)
+	fps_check_box.toggled.connect(fps_label.set_shown)
 	back_button.pressed.connect(close)
 
 
@@ -17,6 +20,7 @@ func open() -> void:
 		db_to_linear(AudioServer.get_bus_volume_db(master_bus)) * 100.0
 	)
 	update_volume_label()
+	fps_check_box.set_pressed_no_signal(fps_label.visible)
 	super()
 
 

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/turret_lovedek.gd" id="1_loved"]
+[ext_resource type="Texture2D" path="res://assets/turret_lovedek.png" id="2_loved"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_loved"]
+radius = 3.0
+
+[node name="TurretLovedek" type="Area2D"]
+script = ExtResource("1_loved")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_loved")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_loved")

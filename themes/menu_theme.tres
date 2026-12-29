@@ -8,6 +8,23 @@
 [ext_resource type="Texture2D" uid="uid://c3dbyd7y2q5ms" path="res://assets/menu/slider_groove.png" id="t_groove"]
 [ext_resource type="Texture2D" uid="uid://bxc7w6k8ql5lw" path="res://assets/menu/panel.png" id="t_panel"]
 [ext_resource type="Texture2D" uid="uid://dj0t8stvy6x48" path="res://assets/menu/slider_saw.png" id="t_saw"]
+[ext_resource type="Texture2D" path="res://assets/menu/checkbox_off.png" id="t_chk_off"]
+[ext_resource type="Texture2D" path="res://assets/menu/checkbox_on.png" id="t_chk_on"]
+
+[sub_resource type="StyleBoxEmpty" id="chk"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="chk_focus"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+anti_aliasing = false
 
 [sub_resource type="StyleBoxTexture" id="btn_disabled"]
 content_margin_left = 18.0
@@ -103,6 +120,19 @@ Button/styles/focus = SubResource("btn_focus")
 Button/styles/hover = SubResource("btn_focus")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
+CheckBox/colors/font_color = Color(1, 1, 1, 1)
+CheckBox/colors/font_focus_color = Color(1, 0.976, 0.42, 1)
+CheckBox/colors/font_hover_color = Color(1, 0.976, 0.42, 1)
+CheckBox/colors/font_hover_pressed_color = Color(1, 0.976, 0.42, 1)
+CheckBox/colors/font_pressed_color = Color(1, 1, 1, 1)
+CheckBox/constants/h_separation = 14
+CheckBox/icons/checked = ExtResource("t_chk_on")
+CheckBox/icons/unchecked = ExtResource("t_chk_off")
+CheckBox/styles/focus = SubResource("chk_focus")
+CheckBox/styles/hover = SubResource("chk")
+CheckBox/styles/hover_pressed = SubResource("chk")
+CheckBox/styles/normal = SubResource("chk")
+CheckBox/styles/pressed = SubResource("chk")
 HSlider/icons/grabber = ExtResource("t_saw")
 HSlider/icons/grabber_highlight = ExtResource("t_saw")
 HSlider/styles/grabber_area = SubResource("fill")

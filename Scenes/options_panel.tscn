@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://themes/menu_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/options_panel.gd" id="2_optns"]
+[ext_resource type="Script" uid="uid://byefv7qlbqk5t" path="res://scripts/fps_label.gd" id="3_fps"]
 
 [node name="OptionsPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(460, 0)
@@ -36,8 +37,27 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 step = 5.0
 
+[node name="FpsCheckBox" type="CheckBox" parent="Box"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Show FPS"
+
 [node name="BackButton" type="Button" parent="Box"]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Back"
+
+[node name="FpsCounter" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="FpsLabel" type="Label" parent="FpsCounter"]
+texture_filter = 1
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 120.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+text = "FPS: 60"
+script = ExtResource("3_fps")
