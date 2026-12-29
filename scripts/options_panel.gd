@@ -1,0 +1,35 @@
+extends "res://scripts/menu_window.gd"
+
+@onready var volume_value: Label = $Box/VolumeRow/VolumeValue
+@onready var volume_slider: HSlider = $Box/VolumeSlider
+@onready var back_button: Button = $Box/BackButton
+
+@onready var master_bus := AudioServer.get_bus_index("Master")
+
+
+func _ready() -> void:
+	volume_slider.value_changed.connect(_on_volume_changed)
+	back_button.pressed.connect(close)
+
+
+func open() -> void:
+	volume_slider.value = (
+		db_to_linear(AudioServer.get_bus_volume_db(master_bus)) * 100.0
+	)
+	update_volume_label()
+	super()
+
+
+func get_first_focus() -> Control:
+	return volume_slider
+
+
+func _on_volume_changed(value: float) -> void:
+	var volume_db := linear_to_db(value / 100.0) if value > 0.0 else -80.0
+
+	AudioServer.set_bus_volume_db(master_bus, volume_db)
+	update_volume_label()
+
+
+func update_volume_label() -> void:
+	volume_value.text = "%d%%" % volume_slider.value

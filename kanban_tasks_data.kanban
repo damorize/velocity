@@ -11,29 +11,20 @@
 			"uuid": "e1944bbc-acec-4b3e-a433-7c3ef183bd7a",
 			"title": "Todo",
 			"tasks": [
-				"ea80ef65-3882-4e0b-8181-3ecbba729f5b",
 				"93cac552-060a-419a-81e6-995f84475e75",
-				"b8791251-1ba4-4fbd-a0f0-6fc32134e4b5",
 				"8c23eb55-188a-4d3e-af4c-db133363bb5a",
 				"0949bf35-3694-451d-91f2-6a227c2d8588",
 				"eb42deb7-61f1-4730-99c8-0bc368222251",
-				"e24f580f-7524-4545-b70a-1aac5e784493",
-				"c0621533-da7c-4492-a4e6-55d6439e7355",
-				"d26c34af-d323-4069-9ba1-ce4c3742e24f",
-				"4cf4db60-6753-493a-95ad-0bfcc90b7fe1",
-				"1c679e5c-26c7-4802-b895-742035e2b320",
-				"9ec7965d-e43d-42e3-abd1-bd3faeae3aa2",
-				"1fbebb6e-1e24-450e-bae8-7c3cadb8201a",
-				"1cb61777-7a85-45e4-8cfe-2419630296d6",
-				"99b74eea-7c67-4e2f-bd34-aab5425b481c",
-				"2cbe9eea-1181-46eb-bf60-3bc7c6abed42"
+				"e24f580f-7524-4545-b70a-1aac5e784493"
 			]
 		},
 		{
 			"uuid": "eeb27fba-b256-42a6-8705-d23712fd8f0c",
 			"title": "Doing",
 			"tasks": [
-				"54864885-6c4e-4703-aa52-77d983c40cf1"
+				"1c679e5c-26c7-4802-b895-742035e2b320",
+				"4cf4db60-6753-493a-95ad-0bfcc90b7fe1",
+				"d26c34af-d323-4069-9ba1-ce4c3742e24f"
 			]
 		},
 		{
@@ -42,7 +33,16 @@
 			"tasks": [
 				"3b11516e-1607-459a-b46d-d97ef607e5ed",
 				"1f43193f-cbc2-48c7-b7b0-2044524fca96",
-				"e6c52df5-6133-423b-8e65-69c929d53a08"
+				"e6c52df5-6133-423b-8e65-69c929d53a08",
+				"ea80ef65-3882-4e0b-8181-3ecbba729f5b",
+				"54864885-6c4e-4703-aa52-77d983c40cf1",
+				"9ec7965d-e43d-42e3-abd1-bd3faeae3aa2",
+				"1fbebb6e-1e24-450e-bae8-7c3cadb8201a",
+				"2cbe9eea-1181-46eb-bf60-3bc7c6abed42",
+				"99b74eea-7c67-4e2f-bd34-aab5425b481c",
+				"1cb61777-7a85-45e4-8cfe-2419630296d6",
+				"c0621533-da7c-4492-a4e6-55d6439e7355",
+				"b8791251-1ba4-4fbd-a0f0-6fc32134e4b5"
 			]
 		}
 	],

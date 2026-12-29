@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://themes/menu_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/level_select.gd" id="2_lvsel"]
+
+[node name="LevelSelect" type="PanelContainer"]
+texture_filter = 1
+theme = ExtResource("1_theme")
+script = ExtResource("2_lvsel")
+levels = Array[String](["res://Scenes/level.tscn"])
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "SELECT LEVEL"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 3
+
+[node name="BackButton" type="Button" parent="Box"]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"

@@ -17,6 +17,8 @@ const GHOST_DURATION = 0.22
 # WALL SLIDE
 const WALL_SLIDE_SPEED = 100.0
 const WALL_SLIDE_GRAVITY = 0.45
+# Ennyivel nyomjuk a falhoz, ha nincs irány lenyomva, hogy ne váljon le róla.
+const WALL_STICK_SPEED = 20.0
 
 # WALL JUMP
 const WALL_JUMP_HORIZONTAL = 400.0
@@ -31,8 +33,16 @@ const SLIDE_MIN_SPEED = 150.0
 const SLIDE_HITBOX_WIDTH = 28.0
 const SLIDE_HITBOX_HEIGHT = 12.0
 
+# CROUCH
+# A guggoló sprite magasságához igazítva, a szélesség a normál hitboxé.
+const CROUCH_HITBOX_HEIGHT = 27.0
+
 # JUMP BUFFER
 const JUMP_BUFFER_TIME = 0.12
+
+# COYOTE TIME
+# Peremről lelépve ennyi ideig még földi ugrásnak számít az ugrás.
+const COYOTE_TIME = 0.1
 
 var ghost_timer := 0.0
 
@@ -49,6 +59,7 @@ var jump_animation_started := false
 var jump_hold_timer := 0.0
 var jump_holding := false
 var jump_buffer_timer := 0.0
+var coyote_timer := 0.0
 
 var was_on_floor := true
 var landing := false
@@ -66,10 +77,17 @@ var slide_timer := 0.0
 
 var wall_jump_lock_timer := 0.0
 
+# Gomba dobta fel, és még gyorsabban emelkedik, mint egy sima ugrás.
+var is_launched := false
+
 var is_dead := false
 
 
 func _ready() -> void:
+	# Süllyedő platformról ugorva a platform sebessége ne húzza le a játékost,
+	# az emelkedő platform lendületét viszont kapja meg.
+	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
+
 	if collision_shape.shape == null:
 		push_error("A CollisionShape2D-nek nincs Shape beállítva!")
 		return
@@ -103,7 +121,11 @@ func _physics_process(delta: float) -> void:
 	# Ha a slide véget ért, megpróbálunk felállni.
 	if slide_hitbox_active and not is_sliding:
 		set_slide_hitbox(false)
-		
+
+	# Guggol: a slide véget ért, de nincs hely felállni.
+	# Ilyenkor nem lehet ugrani és dashelni.
+	var is_crouching := slide_hitbox_active and not is_sliding
+
 	# IDŐZÍTŐK
 	dash_cooldown_left = maxf(dash_cooldown_left - delta, 0.0)
 	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
@@ -126,6 +148,15 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		jump_count = 0
 		air_dash_used = false
+		coyote_timer = COYOTE_TIME
+
+	# COYOTE TIME LEJÁRTA
+	# Ha ugrás nélkül esett le, a földi ugrás elveszik.
+	elif coyote_timer > 0.0:
+		coyote_timer -= delta
+
+		if coyote_timer <= 0.0 and jump_count == 0 and not is_wall_sliding:
+			jump_count = 1
 
 	# UGRÁS BUFFER
 	if Input.is_action_just_pressed("ui_accept"):
@@ -135,7 +166,7 @@ func _physics_process(delta: float) -> void:
 		jump_holding = false
 
 	# DASH INDÍTÁSA
-	if Input.is_action_just_pressed("dash") and not is_dashing and not is_sliding:
+	if Input.is_action_just_pressed("dash") and not is_dashing and not is_sliding and not is_crouching:
 		if dash_cooldown_left <= 0.0:
 			if is_on_floor() or not air_dash_used:
 				is_dashing = true
@@ -243,6 +274,7 @@ func _physics_process(delta: float) -> void:
 		and not is_on_floor()
 		and not is_dashing
 		and not is_sliding
+		and not is_crouching
 	):
 		var wall_normal := get_wall_normal()
 
@@ -264,11 +296,17 @@ func _physics_process(delta: float) -> void:
 		is_wall_sliding = false
 		wall_jump_started = true
 
+	# A feldobás eleje alatt az ugrás gomb ne fékezze le a játékost.
+	if is_launched and velocity.y >= JUMP_VELOCITY:
+		is_launched = false
+
 	# NORMÁL UGRÁS ÉS DOUBLE JUMP
 	if (
 		jump_buffer_timer > 0.0
+		and not is_launched
 		and not is_dashing
 		and not is_sliding
+		and not is_crouching
 		and not wall_jump_started
 	):
 		if jump_count < MAX_JUMPS:
@@ -308,10 +346,7 @@ func _physics_process(delta: float) -> void:
 	
 	# SZŰK HELYEN MOZGÁS, AMÍG NEM TUD FELÁLLNI
 	elif slide_hitbox_active:
-		air_dash_used = true
-		jump_holding = true
 		landing = false
-		jump_count = 2
 		if direction != 0:
 			velocity.x = direction * SPEED * 0.45
 		else:
@@ -328,6 +363,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		if direction != 0:
 			velocity.x = direction * SPEED
+		elif is_wall_sliding:
+			velocity.x = -get_wall_normal().x * WALL_STICK_SPEED
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, SPEED)
 
@@ -336,7 +373,11 @@ func _physics_process(delta: float) -> void:
 	
 	# FIZIKAI MOZGÁS
 	move_and_slide()
-	
+
+	# GOMBA
+	if bounce_on_landing():
+		return
+
 	# WALL SLIDE FRISSÍTÉSE
 	is_wall_sliding = (
 		not is_on_floor()
@@ -371,57 +412,45 @@ func _physics_process(delta: float) -> void:
 
 # HITBOX KEZELÉS
 # true = slide hitbox
-# false = normál hitbox
+# false = normál hitbox, vagy ha nincs hely felállni, akkor guggoló hitbox
 
 func set_slide_hitbox(active: bool) -> bool:
 	if not collision_shape.shape is RectangleShape2D:
 		return false
 
-	var rectangle := collision_shape.shape as RectangleShape2D
-
 	if active:
-		if slide_hitbox_active:
-			return true
+		if not slide_hitbox_active:
+			apply_hitbox_size(Vector2(SLIDE_HITBOX_WIDTH, SLIDE_HITBOX_HEIGHT))
+			slide_hitbox_active = true
 
-		rectangle.size = Vector2(
-			SLIDE_HITBOX_WIDTH,
-			SLIDE_HITBOX_HEIGHT
-		)
-
-		collision_shape.position = Vector2(
-			normal_hitbox_position.x,
-			normal_hitbox_position.y
-			+ (normal_hitbox_size.y - SLIDE_HITBOX_HEIGHT) / 2.0
-		)
-
-		slide_hitbox_active = true
 		return true
 
-	# Megpróbálunk visszaállni normál méretre.
-	rectangle.size = normal_hitbox_size
+	# Megpróbálunk felállni.
+	apply_hitbox_size(normal_hitbox_size)
 
-	collision_shape.position = Vector2(
-		normal_hitbox_position.x * facing_direction,
-		normal_hitbox_position.y
-	)
+	if not test_move(global_transform, Vector2.ZERO):
+		slide_hitbox_active = false
+		return true
 
-	# Ha nincs hely felállni, visszaállítjuk a slide hitboxot.
+	# Nincs hely felállni: guggolás.
+	apply_hitbox_size(Vector2(normal_hitbox_size.x, CROUCH_HITBOX_HEIGHT))
+
+	# Ha még guggolni sem fér el, marad a lapos slide hitbox.
 	if test_move(global_transform, Vector2.ZERO):
-		rectangle.size = Vector2(
-			SLIDE_HITBOX_WIDTH,
-			SLIDE_HITBOX_HEIGHT
-		)
+		apply_hitbox_size(Vector2(SLIDE_HITBOX_WIDTH, SLIDE_HITBOX_HEIGHT))
 
-		collision_shape.position = Vector2(
-			normal_hitbox_position.x * facing_direction,
-			normal_hitbox_position.y
-			+ (normal_hitbox_size.y - SLIDE_HITBOX_HEIGHT) / 2.0
-		)
+	return false
 
-		return false
 
-	slide_hitbox_active = false
-	return true
+# Átméretezi a hitboxot úgy, hogy az alja (a talp) a helyén maradjon.
+func apply_hitbox_size(new_size: Vector2) -> void:
+	var rectangle := collision_shape.shape as RectangleShape2D
+
+	rectangle.size = new_size
+	collision_shape.position = Vector2(
+		normal_hitbox_position.x,
+		normal_hitbox_position.y + (normal_hitbox_size.y - new_size.y) / 2.0
+	)
 
 
 func update_animation() -> void:
@@ -538,7 +567,39 @@ func create_dash_ghost() -> void:
 
 	tween.tween_callback(ghost.queue_free)
 
-func die() -> void:
+# Ha olyasmire érkeztünk, ami feldob (pl. gomba), szólunk neki.
+func bounce_on_landing() -> bool:
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var collider := collision.get_collider()
+
+		if collision.get_normal().y < -0.7 and collider.has_method("bounce"):
+			collider.bounce(self)
+			return true
+
+	return false
+
+
+# Feldobja a játékost a megadott magasságba (pixel).
+func launch(height: float) -> void:
+	velocity.y = -sqrt(2.0 * get_gravity().y * height)
+
+	is_launched = true
+	is_dashing = false
+	is_sliding = false
+	is_wall_sliding = false
+	jump_holding = false
+	jump_buffer_timer = 0.0
+	air_dash_used = false
+	landing = false
+	was_on_floor = false
+
+	play_animation("jump")
+	jump_animation_started = true
+
+
+# wait_for_floor = false: ha nincs alatta talaj (pl. kiesett a pályáról).
+func die(wait_for_floor := true) -> void:
 	if is_dead:
 		return
 
@@ -570,12 +631,12 @@ func die() -> void:
 	# Megvárjuk, amíg a karakter leér a talajra.
 	var fall_timer := 0.0
 
-	while not is_on_floor() and fall_timer < 5.0:
-		await get_tree().create_timer(0.05).timeout
+	while wait_for_floor and not is_on_floor() and fall_timer < 5.0:
+		await get_tree().create_timer(0.05, false).timeout
 		fall_timer += 0.05
 
 	# Rövid várakozás a földet érés után.
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 
 	get_tree().reload_current_scene()
 

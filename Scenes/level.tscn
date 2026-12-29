@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" uid="uid://o87hsygdhuq" path="res://Scenes/moving_saw.tscn" id="9_vofx3"]
 [ext_resource type="PackedScene" uid="uid://5qg4trjb40k4" path="res://Scenes/moving_plank.tscn" id="10_00k4y"]
 [ext_resource type="PackedScene" uid="uid://ccytqkk5hr1cs" path="res://Scenes/eltuno_platform.tscn" id="11_qxfql"]
+[ext_resource type="PackedScene" path="res://Scenes/kill_zone.tscn" id="12_killz"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="13_pause"]
+[ext_resource type="PackedScene" path="res://Scenes/gomba.tscn" id="14_crh0w"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_h6smj"]
 texture = ExtResource("1_oqgf2")
@@ -39,6 +42,18 @@ texture_region_size = Vector2i(32, 32)
 tile_size = Vector2i(32, 32)
 physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_h6smj")
+
+[sub_resource type="Curve2D" id="Curve2D_saw01"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 142)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve2D_saw02"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0)
+}
+point_count = 2
 
 [sub_resource type="Curve2D" id="Curve2D_jukqv"]
 _data = {
@@ -121,18 +136,26 @@ text = "Slide"
 
 [node name="MovingSaw" parent="." unique_id=1632059312 instance=ExtResource("9_vofx3")]
 position = Vector2(-92, 658)
-movement_direction = Vector2(0, 1)
-movement_speed = 100.0
+curve = SubResource("Curve2D_saw01")
 rotation_speed = 1000.0
 
 [node name="MovingSaw2" parent="." unique_id=1604718302 instance=ExtResource("9_vofx3")]
 position = Vector2(50, 668)
-movement_speed = 100.0
+curve = SubResource("Curve2D_saw02")
 rotation_speed = 1000.0
 
 [node name="moving_plank" parent="." unique_id=1450875790 instance=ExtResource("10_00k4y")]
-position = Vector2(197, 732)
+position = Vector2(201, 733)
 curve = SubResource("Curve2D_jukqv")
+movement_speed = 100.0
 
 [node name="eltuno_platform" parent="." unique_id=497624039 instance=ExtResource("11_qxfql")]
 position = Vector2(-322, 782)
+
+[node name="KillZone" parent="." unique_id=1661175272 instance=ExtResource("12_killz")]
+position = Vector2(0, 1000)
+
+[node name="PauseMenu" parent="." unique_id=47441751 instance=ExtResource("13_pause")]
+
+[node name="gomba" parent="." unique_id=564122214 instance=ExtResource("14_crh0w")]
+position = Vector2(537, 816)
