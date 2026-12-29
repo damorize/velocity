@@ -20,6 +20,14 @@ const WALL_SLIDE_GRAVITY = 0.45
 # Ennyivel nyomjuk a falhoz, ha nincs irány lenyomva, hogy ne váljon le róla.
 const WALL_STICK_SPEED = 20.0
 
+# ICE
+# Jégen lassabban gyorsul és fordul, és irány nélkül sokáig csúszik tovább.
+const ICE_ACCELERATION = 600.0
+const ICE_FRICTION = 200.0
+const ICE_SLIDE_FRICTION = 100.0
+const ICE_WALL_SLIDE_SPEED = 350.0
+const ICE_WALL_SLIDE_GRAVITY = 0.9
+
 # WALL JUMP
 const WALL_JUMP_HORIZONTAL = 400.0
 const WALL_JUMP_VERTICAL = -220.0
@@ -76,6 +84,13 @@ var is_wall_sliding := false
 # Melyik oldalon csúszott utoljára (-1 bal, 1 jobb, 0 = nem csúszik).
 # Hézagos falon ezzel találja meg újra a falat a hézag után.
 var wall_slide_side := 0.0
+
+var is_on_ice := false
+var is_on_ice_wall := false
+# Jégről lelépve vagy elugorva a levegőben is megmarad a lendület,
+# amíg nem irányít, vagy hozzá nem ér máshoz.
+var has_ice_momentum := false
+
 var is_sliding := false
 var slide_timer := 0.0
 
@@ -195,7 +210,8 @@ func _physics_process(delta: float) -> void:
 
 		if dash_time_left <= 0.0:
 			is_dashing = false
-			velocity.x = 0.0
+			# Jégen a dash végén sem áll meg egy helyben.
+			velocity.x = facing_direction * SPEED if is_on_ice else 0.0
 
 	# GROUND SLIDE INDÍTÁSA
 	if Input.is_action_just_pressed("slide") and not is_dashing and not is_sliding:
@@ -214,7 +230,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(
 			velocity.x,
 			0.0,
-			SLIDE_FRICTION * delta
+			(ICE_SLIDE_FRICTION if is_on_ice else SLIDE_FRICTION) * delta
 		)
 
 		if slide_timer <= 0.0 or not is_on_floor():
@@ -254,12 +270,14 @@ func _physics_process(delta: float) -> void:
 		var gravity_multiplier := 1.0
 
 		if is_wall_sliding:
-			gravity_multiplier = WALL_SLIDE_GRAVITY
+			gravity_multiplier = (
+				ICE_WALL_SLIDE_GRAVITY if is_on_ice_wall else WALL_SLIDE_GRAVITY
+			)
 
 		velocity.y += get_gravity().y * gravity_multiplier * delta
 
 		if is_wall_sliding:
-			velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
+			velocity.y = minf(velocity.y, get_wall_slide_speed())
 
 	# WALL JUMP
 	var wall_jump_started := false
@@ -342,7 +360,9 @@ func _physics_process(delta: float) -> void:
 	# SZŰK HELYEN MOZGÁS, AMÍG NEM TUD FELÁLLNI
 	elif slide_hitbox_active:
 		landing = false
-		if direction != 0:
+		if is_on_ice:
+			move_on_ice(direction, SPEED * 0.45, delta)
+		elif direction != 0:
 			velocity.x = direction * SPEED * 0.45
 		else:
 			velocity.x = move_toward(
@@ -354,12 +374,18 @@ func _physics_process(delta: float) -> void:
 	elif wall_jump_lock_timer > 0.0:
 		pass
 
+	# JÉGEN MOZGÁS
+	elif is_on_ice and is_on_floor():
+		move_on_ice(direction, SPEED, delta)
+
 	# NORMÁL MOZGÁS
 	else:
 		if direction != 0:
 			velocity.x = direction * SPEED
 		elif is_wall_beside(delta):
 			velocity.x = wall_slide_side * WALL_STICK_SPEED
+		elif has_ice_momentum:
+			velocity.x = move_toward(velocity.x, 0.0, ICE_FRICTION * delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, SPEED)
 
@@ -377,6 +403,7 @@ func _physics_process(delta: float) -> void:
 	
 	# FIZIKAI MOZGÁS
 	move_and_slide()
+	update_ice(direction)
 
 	# GOMBA
 	if bounce_on_landing():
@@ -396,7 +423,7 @@ func _physics_process(delta: float) -> void:
 		facing_direction = -sign(wall_normal.x)
 		sprite.flip_h = facing_direction < 0
 		wall_slide_side = facing_direction
-		velocity.y = minf(velocity.y, WALL_SLIDE_SPEED)
+		velocity.y = minf(velocity.y, get_wall_slide_speed())
 		air_dash_used = false
 		jump_holding = false
 		landing = true
@@ -413,6 +440,54 @@ func _physics_process(delta: float) -> void:
 
 	# ANIMÁCIÓK
 	update_animation()
+
+
+# Jégen a sebesség csak fokozatosan változik.
+func move_on_ice(direction: float, max_speed: float, delta: float) -> void:
+	var change := ICE_FRICTION if direction == 0.0 else ICE_ACCELERATION
+	velocity.x = move_toward(velocity.x, direction * max_speed, change * delta)
+
+
+# Megnézi, hogy jégen áll-e, vagy jégfal mellett van-e.
+func update_ice(direction: float) -> void:
+	is_on_ice = is_on_floor() and is_touching_ice(Vector2.DOWN)
+	is_on_ice_wall = (
+		is_on_wall_only() and is_touching_ice(-get_wall_normal())
+	)
+
+	if is_on_ice:
+		has_ice_momentum = true
+	elif is_on_floor() or is_on_wall() or is_dashing or direction != 0.0:
+		has_ice_momentum = false
+
+
+# A hitboxot 2 pixellel eltolva megnézi, van-e ott jég.
+# Két blokk határán mindkettőt látja, elég, ha az egyik jég.
+func is_touching_ice(side: Vector2) -> bool:
+	var rectangle := collision_shape.shape as RectangleShape2D
+
+	if rectangle == null:
+		return false
+
+	# Az irányra merőlegesen picit keskenyebb, hogy a sarkot ne vegye falnak.
+	var probe := RectangleShape2D.new()
+	probe.size = rectangle.size - side.orthogonal().abs()
+
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = probe
+	query.transform = collision_shape.global_transform.translated(side * 2.0)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+
+	for hit in get_world_2d().direct_space_state.intersect_shape(query, 8):
+		if hit.collider is Node and hit.collider.is_in_group("ice"):
+			return true
+
+	return false
+
+
+func get_wall_slide_speed() -> float:
+	return ICE_WALL_SLIDE_SPEED if is_on_ice_wall else WALL_SLIDE_SPEED
 
 
 # Van-e még fal azon az oldalon, ahol csúszott?
@@ -537,6 +612,10 @@ func update_animation() -> void:
 			else:
 				play_animation("crouch_idle")
 	
+		# Jégen gombnyomás nélkül csak csúszik, nem fut.
+		elif is_on_ice and Input.get_axis("ui_left", "ui_right") == 0.0:
+			play_animation("idle")
+
 		elif absf(velocity.x) > 10.0:
 			play_animation("run")
 		else:

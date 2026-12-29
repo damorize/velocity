@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/futoszalag.gd" id="1_szalag"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_szalag"]
+size = Vector2(96, 32)
+
+[node name="Futoszalag" type="StaticBody2D"]
+texture_filter = 1
+script = ExtResource("1_szalag")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(48, 16)
+shape = SubResource("RectangleShape2D_szalag")

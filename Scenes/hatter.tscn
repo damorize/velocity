@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hatter.gd" id="1_hatter"]
+
+[node name="Hatter" type="CanvasLayer"]
+layer = -10
+
+[node name="Tajkep" type="Node2D" parent="."]
+texture_filter = 1
+script = ExtResource("1_hatter")
