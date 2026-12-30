@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/szelzona.gd" id="1_szel"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_szel"]
+size = Vector2(128, 128)
+
+[node name="Szelzona" type="Area2D"]
+z_index = -1
+script = ExtResource("1_szel")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(64, 64)
+shape = SubResource("RectangleShape2D_szel")

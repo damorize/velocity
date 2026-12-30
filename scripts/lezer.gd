@@ -36,7 +36,9 @@ var flicker := 0.0
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	# A játékos dash közben erről a csoportról ismeri fel.
+	add_to_group("thin_hazard")
+	body_entered.connect(hit_body)
 
 	# Saját példány, mert a hossza lézerenként változik.
 	collision_shape.shape = collision_shape.shape.duplicate()
@@ -151,6 +153,6 @@ func draw_impact(is_bright: bool) -> void:
 	draw_rect(Rect2(spread, end + 4.0, 2.0, 2.0), COLOR_MIDDLE)
 
 
-func _on_body_entered(body: Node2D) -> void:
+func hit_body(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		body.die()

@@ -5,6 +5,9 @@ extends RefCounted
 const SAVE_PATH := "user://settings.cfg"
 const SECTION := "display"
 
+const AUDIO_SECTION := "audio"
+const VOLUME := "volume"
+
 const SHOW_FPS := "show_fps"
 const SHOW_GHOST := "show_ghost"
 
@@ -15,8 +18,23 @@ static func is_on(key: String) -> bool:
 
 
 static func set_on(key: String, on: bool) -> void:
+	save_value(SECTION, key, on)
+
+
+# A fő hangerő százalékban.
+static func get_volume() -> float:
+	var value = load_file().get_value(AUDIO_SECTION, VOLUME, 100.0)
+
+	return clampf(value, 0.0, 100.0) if value is float or value is int else 100.0
+
+
+static func set_volume(percent: float) -> void:
+	save_value(AUDIO_SECTION, VOLUME, percent)
+
+
+static func save_value(section: String, key: String, value: Variant) -> void:
 	var file := load_file()
-	file.set_value(SECTION, key, on)
+	file.set_value(section, key, value)
 
 	var error := file.save(SAVE_PATH)
 

@@ -8,7 +8,9 @@ var time_left := LIFETIME
 
 
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	# A játékos dash közben erről a csoportról ismeri fel.
+	add_to_group("thin_hazard")
+	body_entered.connect(hit_body)
 
 
 func _physics_process(delta: float) -> void:
@@ -30,10 +32,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		global_position = hit.position
 		hit_body(hit.collider)
-
-
-func _on_body_entered(body: Node2D) -> void:
-	hit_body(body)
 
 
 func hit_body(body: Node2D) -> void:

@@ -1,6 +1,8 @@
 
 extends CharacterBody2D
 
+const Grapple := preload("res://scripts/kampo.gd")
+
 const SPEED = 300.0
 const JUMP_VELOCITY = -220.0
 const JUMP_HOLD_FORCE = 800.0
@@ -27,6 +29,27 @@ const ICE_FRICTION = 200.0
 const ICE_SLIDE_FRICTION = 100.0
 const ICE_WALL_SLIDE_SPEED = 350.0
 const ICE_WALL_SLIDE_GRAVITY = 0.9
+
+# SLIME
+# Slime-os talajon lassabban fut és alacsonyabbat ugrik, a falán alig csúszik.
+# A dash kiszakítja belőle.
+const SLIME_SPEED_MULTIPLIER = 0.4
+const SLIME_JUMP_MULTIPLIER = 0.7
+const SLIME_SLIDE_FRICTION = 2000.0
+const SLIME_WALL_SLIDE_SPEED = 35.0
+
+# WIND
+# Ilyen gyorsan veszi át az oldalszél sebességét, és ennyivel lassul le utána.
+const WIND_ACCELERATION = 600.0
+# A felfelé fújó szél gyorsítása. A gravitációnál nagyobb, különben nem emelne.
+const WIND_LIFT_ACCELERATION = 900.0
+# A lefelé fújó szél plusz gravitációja, a szél erejének ennyiszerese.
+const WIND_DOWN_GRAVITY = 4.0
+
+# GRAPPLE
+# A kampóról elengedve megmarad a lendület, a levegőben csak lassan változik.
+const SWING_AIR_ACCELERATION = 700.0
+const SWING_AIR_FRICTION = 150.0
 
 # WALL JUMP
 const WALL_JUMP_HORIZONTAL = 400.0
@@ -87,9 +110,18 @@ var wall_slide_side := 0.0
 
 var is_on_ice := false
 var is_on_ice_wall := false
+var is_on_slime := false
+var is_on_slime_wall := false
 # Jégről lelépve vagy elugorva a levegőben is megmarad a lendület,
 # amíg nem irányít, vagy hozzá nem ér máshoz.
 var has_ice_momentum := false
+
+var grapple: Grapple
+var has_swing_momentum := false
+
+# A szélzónák, amikben éppen benne van. A zónák jelentkeznek be és ki.
+var wind_zones: Array[Area2D] = []
+var wind_velocity := 0.0
 
 var is_sliding := false
 var slide_timer := 0.0
@@ -106,6 +138,8 @@ func _ready() -> void:
 	# Süllyedő platformról ugorva a platform sebessége ne húzza le a játékost,
 	# az emelkedő platform lendületét viszont kapja meg.
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
+
+	grapple = Grapple.new(self)
 
 	if collision_shape.shape == null:
 		push_error("A CollisionShape2D-nek nincs Shape beállítva!")
@@ -151,6 +185,12 @@ func _physics_process(delta: float) -> void:
 	wall_jump_lock_timer = maxf(wall_jump_lock_timer - delta, 0.0)
 
 	var direction := Input.get_axis("ui_left", "ui_right")
+
+	# KAMPÓ
+	# Amíg a kötélen lóg, a kampó mozgatja a játékost.
+	if grapple.update(direction, delta):
+		after_grapple_move()
+		return
 
 	# IRÁNY
 	if not is_wall_sliding and not is_dashing and not is_sliding:
@@ -230,7 +270,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(
 			velocity.x,
 			0.0,
-			(ICE_SLIDE_FRICTION if is_on_ice else SLIDE_FRICTION) * delta
+			get_slide_friction() * delta
 		)
 
 		if slide_timer <= 0.0 or not is_on_floor():
@@ -279,6 +319,12 @@ func _physics_process(delta: float) -> void:
 		if is_wall_sliding:
 			velocity.y = minf(velocity.y, get_wall_slide_speed())
 
+	# FÜGGŐLEGES SZÉL
+	var wind := get_wind()
+
+	if not is_dashing:
+		apply_vertical_wind(wind.y, delta)
+
 	# WALL JUMP
 	var wall_jump_started := false
 
@@ -325,6 +371,10 @@ func _physics_process(delta: float) -> void:
 	):
 		if jump_count < MAX_JUMPS:
 			velocity.y = JUMP_VELOCITY
+
+			if is_on_slime:
+				velocity.y *= SLIME_JUMP_MULTIPLIER
+
 			jump_count += 1
 
 			jump_animation_started = false
@@ -363,7 +413,7 @@ func _physics_process(delta: float) -> void:
 		if is_on_ice:
 			move_on_ice(direction, SPEED * 0.45, delta)
 		elif direction != 0:
-			velocity.x = direction * SPEED * 0.45
+			velocity.x = direction * get_run_speed() * 0.45
 		else:
 			velocity.x = move_toward(
 				velocity.x,
@@ -374,6 +424,10 @@ func _physics_process(delta: float) -> void:
 	elif wall_jump_lock_timer > 0.0:
 		pass
 
+	# KAMPÓ UTÁNI LENDÜLET
+	elif has_swing_momentum:
+		move_with_swing_momentum(direction, delta)
+
 	# JÉGEN MOZGÁS
 	elif is_on_ice and is_on_floor():
 		move_on_ice(direction, SPEED, delta)
@@ -381,7 +435,7 @@ func _physics_process(delta: float) -> void:
 	# NORMÁL MOZGÁS
 	else:
 		if direction != 0:
-			velocity.x = direction * SPEED
+			velocity.x = direction * get_run_speed()
 		elif is_wall_beside(delta):
 			velocity.x = wall_slide_side * WALL_STICK_SPEED
 		elif has_ice_momentum:
@@ -402,8 +456,15 @@ func _physics_process(delta: float) -> void:
 	collision_shape.position.x = normal_hitbox_position.x
 	
 	# FIZIKAI MOZGÁS
-	move_and_slide()
-	update_ice(direction)
+	var position_before := global_position
+	move_with_wind(wind.x, delta)
+	update_surface(direction)
+
+	if is_dashing:
+		hit_hazards_on_path(position_before)
+
+		if is_dead:
+			return
 
 	# GOMBA
 	if bounce_on_landing():
@@ -442,18 +503,166 @@ func _physics_process(delta: float) -> void:
 	update_animation()
 
 
+# Dash közben egy lépés nagyobb, mint egy lézersugár vagy lövedék, ezért
+# az egész megtett utat megnézzük, nem csak azt, ahova érkezett.
+func hit_hazards_on_path(position_before: Vector2) -> void:
+	var size := collision_shape.shape.get_rect().size
+	var center := collision_shape.global_position
+	var motion := global_position - position_before
+
+	var path := RectangleShape2D.new()
+	path.size = size + motion.abs()
+
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = path
+	query.transform = Transform2D(0.0, center - motion / 2.0)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+
+	for hit in get_world_2d().direct_space_state.intersect_shape(query):
+		if hit.collider.is_in_group("thin_hazard"):
+			hit.collider.hit_body(self)
+
+
+# Minden más mozgást leállít, mielőtt a kampó átveszi az irányítást.
+func prepare_for_grapple() -> void:
+	is_dashing = false
+	is_sliding = false
+	is_wall_sliding = false
+	is_launched = false
+	is_on_ice = false
+	is_on_ice_wall = false
+	is_on_slime = false
+	is_on_slime_wall = false
+	has_ice_momentum = false
+	has_swing_momentum = false
+	jump_holding = false
+	landing = false
+	wall_slide_side = 0.0
+	wall_jump_lock_timer = 0.0
+	coyote_timer = 0.0
+	wind_velocity = 0.0
+
+
+# Elengedés után még egy ugrás és egy dash jár a levegőben.
+func finish_grapple() -> void:
+	has_swing_momentum = true
+	jump_count = 1
+	jump_buffer_timer = 0.0
+	air_dash_used = false
+	jump_animation_started = false
+
+
+func after_grapple_move() -> void:
+	if absf(velocity.x) > 30.0:
+		facing_direction = signf(velocity.x)
+		sprite.flip_h = facing_direction < 0
+
+	sprite.position.x = -8.0 if facing_direction < 0 else 0.0
+	sprite.speed_scale = 1.0
+	was_on_floor = is_on_floor()
+
+	if not bounce_on_landing():
+		play_animation("jump" if velocity.y < 0.0 else "fall")
+
+
+# A futásnál gyorsabb lendületet nem veszi el, csak ha ellene irányít.
+func move_with_swing_momentum(direction: float, delta: float) -> void:
+	var change := SWING_AIR_ACCELERATION
+
+	if direction == 0.0 or (
+		velocity.x * direction > 0.0 and absf(velocity.x) > SPEED
+	):
+		change = SWING_AIR_FRICTION
+
+	velocity.x = move_toward(velocity.x, direction * SPEED, change * delta)
+
+
+# Az összes zóna együtt, így a szembe fújók kioltják egymást.
+func get_wind() -> Vector2:
+	var wind := Vector2.ZERO
+
+	for zone in wind_zones:
+		wind += zone.get_wind()
+
+	return wind
+
+
+func apply_vertical_wind(wind_speed: float, delta: float) -> void:
+	if wind_speed > 0.0 and not is_on_floor():
+		velocity.y += wind_speed * WIND_DOWN_GRAVITY * delta
+
+	# Csak a szél sebességéig emel, a gyorsabb ugrást nem fékezi.
+	elif wind_speed < 0.0 and velocity.y > wind_speed:
+		var lift := WIND_LIFT_ACCELERATION
+
+		# A gravitációt is le kell győznie.
+		if not is_on_floor():
+			lift += get_gravity().y
+
+		velocity.y = maxf(velocity.y - lift * delta, wind_speed)
+
+
+# Az oldalszél a futás sebességéhez adódik, de csak a lépés idejére,
+# hogy a játékos saját sebessége (jégen, slide közben) ne keveredjen vele.
+func move_with_wind(wind_speed: float, delta: float) -> void:
+	if is_on_slime:
+		wind_speed *= SLIME_SPEED_MULTIPLIER
+
+	wind_velocity = move_toward(
+		wind_velocity, wind_speed, WIND_ACCELERATION * delta
+	)
+
+	if is_dashing or wind_velocity == 0.0:
+		move_and_slide()
+		return
+
+	velocity.x += wind_velocity
+	var speed_with_wind := velocity.x
+	move_and_slide()
+
+	# Falnak ütközve a sebesség elveszett, abból már nem kell levonni.
+	if is_equal_approx(velocity.x, speed_with_wind):
+		velocity.x -= wind_velocity
+	else:
+		wind_velocity = 0.0
+
+
 # Jégen a sebesség csak fokozatosan változik.
 func move_on_ice(direction: float, max_speed: float, delta: float) -> void:
 	var change := ICE_FRICTION if direction == 0.0 else ICE_ACCELERATION
 	velocity.x = move_toward(velocity.x, direction * max_speed, change * delta)
 
 
-# Megnézi, hogy jégen áll-e, vagy jégfal mellett van-e.
-func update_ice(direction: float) -> void:
-	is_on_ice = is_on_floor() and is_touching_ice(Vector2.DOWN)
-	is_on_ice_wall = (
-		is_on_wall_only() and is_touching_ice(-get_wall_normal())
+func get_run_speed() -> float:
+	return SPEED * SLIME_SPEED_MULTIPLIER if is_on_slime else SPEED
+
+
+func get_slide_friction() -> float:
+	if is_on_slime:
+		return SLIME_SLIDE_FRICTION
+
+	return ICE_SLIDE_FRICTION if is_on_ice else SLIDE_FRICTION
+
+
+# Megnézi, hogy jeges vagy slime-os-e a talaj és a fal.
+# A slime a jeget is befedi, ezért azon már nem csúszik.
+func update_surface(direction: float) -> void:
+	is_on_slime = is_on_floor() and is_touching(Vector2.DOWN, "slime")
+	is_on_ice = (
+		is_on_floor() and not is_on_slime and is_touching(Vector2.DOWN, "ice")
 	)
+
+	var wall_side := -get_wall_normal() if is_on_wall_only() else Vector2.ZERO
+	is_on_slime_wall = is_on_wall_only() and is_touching(wall_side, "slime")
+	is_on_ice_wall = (
+		is_on_wall_only()
+		and not is_on_slime_wall
+		and is_touching(wall_side, "ice")
+	)
+
+	if is_on_floor() or is_on_wall() or is_dashing:
+		has_swing_momentum = false
 
 	if is_on_ice:
 		has_ice_momentum = true
@@ -461,9 +670,9 @@ func update_ice(direction: float) -> void:
 		has_ice_momentum = false
 
 
-# A hitboxot 2 pixellel eltolva megnézi, van-e ott jég.
-# Két blokk határán mindkettőt látja, elég, ha az egyik jég.
-func is_touching_ice(side: Vector2) -> bool:
+# A hitboxot 2 pixellel eltolva megnézi, van-e ott jég vagy slime.
+# Két blokk határán mindkettőt látja, elég, ha az egyik olyan.
+func is_touching(side: Vector2, group: String) -> bool:
 	var rectangle := collision_shape.shape as RectangleShape2D
 
 	if rectangle == null:
@@ -478,15 +687,25 @@ func is_touching_ice(side: Vector2) -> bool:
 	query.transform = collision_shape.global_transform.translated(side * 2.0)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
+	query.collide_with_areas = group == "slime"
 
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 8):
-		if hit.collider is Node and hit.collider.is_in_group("ice"):
+		if not hit.collider is Node2D or not hit.collider.is_in_group(group):
+			continue
+
+		# A slime csak azt az oldalt teszi ragacsossá, amelyikre rakták.
+		var up: Vector2 = -hit.collider.global_transform.y.normalized()
+
+		if group != "slime" or up.dot(side) < -0.7:
 			return true
 
 	return false
 
 
 func get_wall_slide_speed() -> float:
+	if is_on_slime_wall:
+		return SLIME_WALL_SLIDE_SPEED
+
 	return ICE_WALL_SLIDE_SPEED if is_on_ice_wall else WALL_SLIDE_SPEED
 
 
@@ -566,6 +785,9 @@ func apply_hitbox_size(new_size: Vector2) -> void:
 func update_animation() -> void:
 	if sprite.sprite_frames == null:
 		return
+
+	# Slime-on a futás animációja is lelassul.
+	sprite.speed_scale = 0.5 if is_on_slime and not is_dashing else 1.0
 
 	# DASH
 	if is_dashing:
@@ -696,6 +918,8 @@ func bounce_on_landing() -> bool:
 
 # Feldobja a játékost a megadott magasságba (pixel).
 func launch(height: float) -> void:
+	grapple.drop()
+	has_swing_momentum = false
 	velocity.y = -sqrt(2.0 * get_gravity().y * height)
 
 	is_launched = true
@@ -718,6 +942,7 @@ func die(wait_for_floor := true) -> void:
 		return
 
 	is_dead = true
+	grapple.drop()
 
 	# Mozgási képességek leállítása
 	velocity.x = 0.0
