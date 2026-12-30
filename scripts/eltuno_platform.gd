@@ -19,6 +19,11 @@ var timer := 0.0
 @onready var player_detector: Area2D = $PlayerDetector
 
 
+func _ready() -> void:
+	# Az Idomero megállítja a startig, hogy minden futás üteme azonos legyen.
+	add_to_group("run_cycle")
+
+
 func _physics_process(delta: float) -> void:
 	match state:
 		State.SOLID:

@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://b1op0klluxyd8" path="res://assets/character/_SlideFull.png" id="11_j08ne"]
 [ext_resource type="Texture2D" uid="uid://pk8xevfwnplw" path="res://assets/character/_WallSlide.png" id="12_tfkm6"]
 [ext_resource type="Script" uid="uid://d1kskekeri5mx" path="res://addons/ghost_trail/ghost_trail_recorder.gd" id="13_urp6f"]
+[ext_resource type="Script" path="res://scripts/kamera.gd" id="90_kamera"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8cye3"]
 size = Vector2(14, 37)
@@ -484,6 +485,8 @@ animation = &"crouch_walk"
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1394710575]
 position = Vector2(-1, -4)
 zoom = Vector2(2, 2)
+process_callback = 0
+script = ExtResource("90_kamera")
 
 [node name="GhostTrailRecorder" type="Node2D" parent="." unique_id=141852468]
 script = ExtResource("13_urp6f")

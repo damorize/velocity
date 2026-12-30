@@ -23,6 +23,8 @@ var state := State.WAITING
 var time := 0.0
 # A legjobb futás visszajátszása, és a mostani felvétele.
 var ghost: Ghost = null
+# Az utoljára elért ellenőrzőpont, a pályához képesti útvonallal.
+var checkpoint_path := NodePath()
 
 @onready var time_label: Label = $Time
 @onready var result: Control = $Result
@@ -55,6 +57,7 @@ func _exit_tree() -> void:
 			"level_path": ghost.level_path,
 			"time": time,
 			"ghost": ghost.get_progress(),
+			"checkpoint": checkpoint_path,
 		}
 
 
@@ -82,10 +85,31 @@ func set_up_run() -> void:
 		time = run.time
 		ghost.set_progress(run.ghost)
 		time_label.text = BestTimes.format(get_hundredths())
+		return_to_checkpoint(run.get("checkpoint", NodePath()))
 		start_run()
 	elif get_tree().get_first_node_in_group("start") == null:
 		push_warning("Nincs Start mező a pályán, az óra azonnal indul.")
 		start_run()
+	else:
+		set_hazards_running(false)
+
+
+# Az ellenőrzőpont hívja, amikor a játékos eléri.
+func reach_checkpoint(checkpoint: Node2D) -> void:
+	checkpoint_path = get_parent().get_path_to(checkpoint)
+
+
+# Halál után a legutóbbi ellenőrzőponthoz teszi a játékost, ha volt ilyen.
+func return_to_checkpoint(path: NodePath) -> void:
+	var checkpoint := get_parent().get_node_or_null(path)
+
+	if path.is_empty() or checkpoint == null or ghost == null:
+		return
+
+	checkpoint_path = path
+	checkpoint.raise_flag()
+	ghost.player.global_position = checkpoint.get_spawn_position()
+	ghost.player.reset_physics_interpolation()
 
 
 # A startmező hívja. Ha már fut az óra, nem csinál semmit.
@@ -95,6 +119,13 @@ func start_run() -> void:
 
 	state = State.RUNNING
 	get_tree().call_group("start", "mark_used")
+	set_hazards_running(true)
+
+
+# A csapdák és mozgó elemek a startig állnak, így minden futás ugyanazzal
+# az ütemmel indul, és nem lehet kivárni a jó pillanatot.
+func set_hazards_running(is_running: bool) -> void:
+	get_tree().call_group("run_cycle", "set_physics_process", is_running)
 
 
 # Újrakezdés vagy kilépés: a következő betöltés nulláról indul.

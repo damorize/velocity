@@ -8,6 +8,10 @@ var squash_tween: Tween
 @onready var sprite: Sprite2D = $Sprite2D
 
 
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
 # A játékos hívja meg, amikor ráérkezik a kalapra.
 func bounce(player: CharacterBody2D) -> void:
 	player.launch(bounce_height)

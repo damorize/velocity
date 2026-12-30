@@ -26,6 +26,12 @@ func _exit_tree() -> void:
 
 # Nyitott Options ablaknál az ablak kezeli le előbb a visszalépést.
 func _input(event: InputEvent) -> void:
+	# Az eredménynél is működik, csak a nyitott Options ablaknál nem.
+	if is_restart_event(event) and not options_panel.visible:
+		get_viewport().set_input_as_handled()
+		_on_restart_pressed()
+		return
+
 	# Az eredménynél más állította meg a játékot.
 	if get_tree().paused and not visible:
 		return
@@ -42,6 +48,17 @@ func is_pause_event(event: InputEvent) -> bool:
 
 	if event is InputEventJoypadButton:
 		return event.pressed and event.button_index == JOY_BUTTON_START
+
+	return false
+
+
+# R a billentyűzeten, Back/View a kontrolleren: azonnal elölről.
+func is_restart_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.keycode == KEY_R
+
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_BACK
 
 	return false
 

@@ -18,9 +18,9 @@ const TEXTURE_WIDTH := 32.0
 const WALL_Y := 16.0
 
 const WARNING_HEIGHT := 7.0
-const HITBOX_WIDTH := 30.0
+const HITBOX_WIDTH := 22.0
 # A hegyek felett ennyi pixel még nem öl.
-const HITBOX_MARGIN := 1.0
+const HITBOX_MARGIN := 5.0
 
 const EXTEND_SPEED := 260.0
 const RETRACT_SPEED := 70.0
@@ -37,6 +37,8 @@ var height := 0.0
 
 
 func _ready() -> void:
+	# Az Idomero megállítja a startig, hogy minden futás üteme azonos legyen.
+	add_to_group("run_cycle")
 	body_entered.connect(_on_body_entered)
 
 	# Saját példány, mert a mérete tüskénként változik.

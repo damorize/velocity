@@ -14,13 +14,15 @@ const BEHIND_PENALTY := 1.8
 
 const REEL_SPEED := 350.0
 const SWING_ACCELERATION := 550.0
-const MAX_SPEED := 480.0
+# A nyilakkal eddig lehet felgyorsulni, dashből ráakadva ennél gyorsabb.
+const PUMP_SPEED := 480.0
+const MAX_SPEED := 560.0
 # Iránnyal akaszkodva legalább ekkora sebességgel indul a lendülés.
 const START_SPEED := 220.0
 const WIND_FACTOR := 2.0
 
 const RELEASE_BOOST := 1.1
-const JUMP_BOOST := 160.0
+const JUMP_BOOST := 330.0
 
 # A kötél a játékos keze magasságából indul.
 const HAND_OFFSET := Vector2(0.0, -12.0)
@@ -191,7 +193,7 @@ func swing(direction: float, delta: float) -> void:
 	velocity += player.get_wind() * WIND_FACTOR * delta
 
 	# A nyilakkal lehet hajtani, de csak amíg a pont alatt van.
-	if rope.y > 0.0 and velocity.dot(tangent) * direction < MAX_SPEED:
+	if rope.y > 0.0 and velocity.dot(tangent) * direction < PUMP_SPEED:
 		velocity += tangent * direction * SWING_ACCELERATION * delta
 
 	var wanted_length := minf(rope_length, hooked.rope_length)

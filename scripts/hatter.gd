@@ -37,10 +37,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	time += delta
 
-	var camera := get_viewport().get_camera_2d()
-
-	if camera != null:
-		camera_position = camera.get_screen_center_position()
+	# A ténylegesen kirajzolt nézet közepe, a lépések közti simítással együtt.
+	if get_viewport().get_camera_2d() != null:
+		camera_position = (
+			get_viewport().get_canvas_transform().affine_inverse()
+			* (get_viewport_rect().size / 2.0)
+		)
 
 	queue_redraw()
 

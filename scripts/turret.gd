@@ -38,6 +38,8 @@ var recoil := 0.0
 
 
 func _ready() -> void:
+	# Az Idomero megállítja a startig, hogy minden futás üteme azonos legyen.
+	add_to_group("run_cycle")
 	marker.top_level = true
 	marker.global_transform = Transform2D.IDENTITY
 	marker.draw.connect(draw_marker)
@@ -96,6 +98,7 @@ func shoot(distance: float) -> void:
 	bullet.global_position = (
 		head.global_position + direction * minf(BARREL_LENGTH, distance)
 	)
+	bullet.reset_physics_interpolation()
 
 	recoil = RECOIL
 

@@ -29,6 +29,7 @@ func _ready() -> void:
 	end_window.hide()
 
 	player.global_position = checkpoints[checkpoint_index].global_position
+	player.reset_physics_interpolation()
 
 
 func _exit_tree() -> void:

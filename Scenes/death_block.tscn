@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://b3a5vqnkp1dsi" path="res://scripts/death_block.gd" id="2_pluig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_piypp"]
-size = Vector2(32, 32)
+size = Vector2(24, 24)
 
 [node name="DeathBlock" type="Area2D" unique_id=1278799855]
 script = ExtResource("2_pluig")

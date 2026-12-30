@@ -38,6 +38,8 @@ var flicker := 0.0
 func _ready() -> void:
 	# A játékos dash közben erről a csoportról ismeri fel.
 	add_to_group("thin_hazard")
+	# Az Idomero megállítja a startig, hogy minden futás üteme azonos legyen.
+	add_to_group("run_cycle")
 	body_entered.connect(hit_body)
 
 	# Saját példány, mert a hossza lézerenként változik.

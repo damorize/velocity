@@ -52,6 +52,7 @@ func create_sparks() -> void:
 			Vector2(0, 0), Vector2(2, 0), Vector2(2, 2), Vector2(0, 2)
 		])
 		spark.color = SPARK_COLOR
+		spark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		get_parent().add_child(spark)
 		spark.global_position = global_position
 

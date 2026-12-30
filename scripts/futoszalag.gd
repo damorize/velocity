@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
-	offset += constant_linear_velocity.x * delta
+	offset += (speed if direction == Direction.RIGHT else -speed) * delta
 	queue_redraw()
 
 
@@ -59,7 +59,8 @@ func update_belt() -> void:
 		return
 
 	var side := 1.0 if direction == Direction.RIGHT else -1.0
-	constant_linear_velocity = Vector2(side * speed, 0.0)
+	# Megdöntve is a szalag mentén visz.
+	constant_linear_velocity = Vector2(side * speed, 0.0).rotated(global_rotation)
 
 	# Saját alakzat, hogy a szalagok ne egymás méretét állítsák.
 	var rectangle := RectangleShape2D.new()

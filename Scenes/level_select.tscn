@@ -8,7 +8,7 @@ texture_filter = 1
 theme = ExtResource("1_theme")
 script = ExtResource("2_lvsel")
 tutorial = "res://Scenes/tutorial.tscn"
-levels = Array[String](["res://Scenes/level.tscn"])
+levels = Array[String](["res://Scenes/level.tscn", "res://Scenes/level_2.tscn"])
 
 [node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 2

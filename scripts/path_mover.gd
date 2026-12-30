@@ -18,6 +18,8 @@ var direction := 1.0
 
 
 func _ready() -> void:
+	# Az Idomero megállítja a startig, hogy minden futás üteme azonos legyen.
+	add_to_group("run_cycle")
 	move_along_path(0.0)
 
 

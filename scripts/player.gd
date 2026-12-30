@@ -3,17 +3,51 @@ extends CharacterBody2D
 
 const Grapple := preload("res://scripts/kampo.gd")
 const Dust := preload("res://scripts/por.gd")
+const DashBar := preload("res://scripts/dash_csik.gd")
 
 const SPEED = 300.0
-const JUMP_VELOCITY = -220.0
-const JUMP_HOLD_FORCE = 800.0
-const MAX_JUMP_HOLD_TIME = 0.25
+# Pár képkocka alatt gyorsul fel és áll meg: sima, de még pontos.
+const RUN_ACCELERATION = 4500.0
+const RUN_FRICTION = 5000.0
+# A levegőben ennyiszer akkora a gyorsulás.
+const AIR_CONTROL = 0.75
+
+# JUMP
+# Az ugrás a gomb nyomva tartásáig, de legfeljebb a megadott ideig tartja a
+# kezdősebességét. Korán elengedve a gravitáció gyorsabban megfogja.
+const JUMP_VELOCITY = -480.0
+const MAX_JUMP_HOLD_TIME = 0.09
+const AIR_JUMP_VELOCITY = -430.0
+const AIR_JUMP_HOLD_TIME = 0.04
 const MAX_JUMPS = 2
+const JUMP_CUT_GRAVITY = 1.8
+
+# GRAVITY
+# A játékosé jóval erősebb a projekt gravitációjánál, így nem lebeg.
+const AIR_GRAVITY = 2200.0
+# Az ugrás csúcsán, nyomva tartott gombbal egy pillanatra lelassul.
+const APEX_SPEED = 90.0
+const APEX_GRAVITY = 0.5
+const MAX_FALL_SPEED = 560.0
+# A lefelé gombot nyomva tartva.
+const FAST_FALL_SPEED = 800.0
+
+# FORGIVENESS
+# Ennyi pixelnyit elcsúsztatjuk, ha csak a sarkát veri be valaminek.
+const CORNER_CORRECTION = 8
+# Ennyi pixelre a faltól még működik a fali ugrás.
+const WALL_JUMP_REACH = 5.0
 
 # DASH
-const DASH_SPEED = 1700.0
-const DASH_DURATION = 0.1
-const DASH_COOLDOWN = 1
+const DASH_SPEED = 950.0
+const DASH_DURATION = 0.15
+# Ennyi marad meg belőle a végén, felfelé kevesebb.
+const DASH_END_SPEED = 480.0
+const DASH_END_SPEED_UP = 220.0
+# Indulás előtti pillanatnyi megállás. Az irány csak a végén dől el.
+const DASH_FREEZE_TIME = 0.034
+# Csak a gombnyomkodás ellen. Újra dashelni földet érés után lehet.
+const DASH_COOLDOWN = 0.3
 const GHOST_INTERVAL = 0.045
 const GHOST_DURATION = 0.22
 
@@ -47,15 +81,33 @@ const WIND_LIFT_ACCELERATION = 900.0
 # A lefelé fújó szél plusz gravitációja, a szél erejének ennyiszerese.
 const WIND_DOWN_GRAVITY = 4.0
 
-# GRAPPLE
-# A kampóról elengedve megmarad a lendület, a levegőben csak lassan változik.
-const SWING_AIR_ACCELERATION = 700.0
-const SWING_AIR_FRICTION = 150.0
+# MOMENTUM
+# A futásnál gyorsabb mozdulatok (kampó, dash-ugrás, slide-ugrás) lendülete.
+# A levegőben lassan fogy, a földön gyorsan: aki időben elugrik, megtartja.
+const MOMENTUM_AIR_FRICTION = 150.0
+const MOMENTUM_GROUND_FRICTION = 1200.0
+const MOMENTUM_TURN_ACCELERATION = 1400.0
+# Ennél gyorsabban már utánképet húz.
+const MOMENTUM_TRAIL_SPEED = 350.0
+
+# COMBOS
+# Dash közben, vagy ennyivel a vége után még dash-ugrás lesz az ugrásból.
+const DASH_COMBO_TIME = 0.1
+const DASH_JUMP_SPEED = 520.0
+# Átlósan lefelé a földbe dashelve lapos, de gyorsabb ugrás lesz belőle.
+const LOW_DASH_JUMP_SPEED = 640.0
+const LOW_DASH_JUMP_POWER = 0.7
+const DASH_SLIDE_SPEED = 560.0
+const SLIDE_JUMP_SPEED = 430.0
 
 # WALL JUMP
-const WALL_JUMP_HORIZONTAL = 400.0
-const WALL_JUMP_VERTICAL = -220.0
+const WALL_JUMP_HORIZONTAL = 360.0
+const WALL_JUMP_VERTICAL = -460.0
+const WALL_JUMP_HOLD_TIME = 0.07
 const WALL_JUMP_LOCK_TIME = 0.12
+# Falpattanás: fal mellett felfelé dashelve, majd ugorva.
+const WALL_BOUNCE_VERTICAL = -640.0
+const WALL_BOUNCE_REACH = 10.0
 
 # GROUND SLIDE
 const SLIDE_SPEED = 400.0
@@ -77,6 +129,25 @@ const JUMP_BUFFER_TIME = 0.12
 # Peremről lelépve ennyi ideig még földi ugrásnak számít az ugrás.
 const COYOTE_TIME = 0.1
 
+# RESPAWN
+# A halál után ennyi idővel már újra lehet játszani.
+const RESPAWN_TIME = 0.3
+
+# SLOPES
+# Eddig a dőlésig talaj, ennél meredekebben már fal (fok).
+const MAX_FLOOR_ANGLE = 50.0
+# Ennél laposabb talaj vízszintesnek számít (a normál x része, kb. 5 fok).
+const MIN_SLOPE = 0.08
+# Lejtőn lefelé a slide eddig a sebességig gyorsul. A gyorsulás a
+# meredekséggel nő, 90 foknál lenne ekkora.
+const SLOPE_SLIDE_MAX_SPEED = 700.0
+const SLOPE_SLIDE_ACCELERATION = 1800.0
+# A slide animáció utolsó fekvő kockája, és mennyivel a vége előtt áll fel.
+const SLIDE_LYING_FRAME = 2
+const SLIDE_GET_UP_TIME = 0.1
+# Lapos talajon legfeljebb ennyit tapad lefelé, hogy a peremről leessen.
+const MAX_FLAT_SNAP = 14.0
+
 # DUST
 # Ennél lassabb leérkezésnél nem porzik.
 const DUST_MIN_LAND_SPEED = 120.0
@@ -85,6 +156,7 @@ const DUST_INTERVAL = 0.04
 var ghost_timer := 0.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var sprite_base_y := sprite.position.y
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 var normal_hitbox_height := 0.0
@@ -96,6 +168,9 @@ var jump_count := 0
 var jump_animation_started := false
 var jump_hold_timer := 0.0
 var jump_holding := false
+# A mostani ugrás kezdősebessége, és hogy még tart-e az emelkedése.
+var jump_speed := 0.0
+var is_jump_rising := false
 var jump_buffer_timer := 0.0
 var coyote_timer := 0.0
 
@@ -106,8 +181,16 @@ var facing_direction := 1.0
 
 var is_dashing := false
 var dash_time_left := 0.0
+var dash_freeze_left := 0.0
+# A nyolc irány egyike, egység hosszú.
+var dash_direction := Vector2.RIGHT
+# Lefelé dashelve ért a földre: ebből lesz a lapos dash-ugrás.
+var is_low_dash := false
 var dash_cooldown_left := 0.0
 var air_dash_used := false
+var dash_combo_timer := 0.0
+# A dash előtti lendület, hogy a dash ne vegye el.
+var speed_before_dash := 0.0
 
 var is_wall_sliding := false
 # Melyik oldalon csúszott utoljára (-1 bal, 1 jobb, 0 = nem csúszik).
@@ -126,13 +209,16 @@ var dust: Dust
 var dust_timer := 0.0
 
 var grapple: Grapple
-var has_swing_momentum := false
+var has_momentum := false
 
 # A szélzónák, amikben éppen benne van. A zónák jelentkeznek be és ki.
 var wind_zones: Array[Area2D] = []
 var wind_velocity := 0.0
 
 var is_sliding := false
+# A szögletes hitbox csak a sarkával ér a lejtőhöz: ennyivel van alatta
+# középen a talaj, ennyivel kell lejjebb rajzolni a játékost.
+var ground_drop := 0.0
 var slide_timer := 0.0
 
 var wall_jump_lock_timer := 0.0
@@ -144,13 +230,21 @@ var is_dead := false
 
 
 func _ready() -> void:
+	# A kép a fizikai lépések között is mozogjon, így 60 Hz felett is sima.
+	get_tree().physics_interpolation = true
+
 	# Süllyedő platformról ugorva a platform sebessége ne húzza le a játékost,
 	# az emelkedő platform lendületét viszont kapja meg.
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 
+	# Lejtőn fel és le is ugyanolyan gyorsan mozog, mint vízszintesen.
+	floor_constant_speed = true
+	floor_max_angle = deg_to_rad(MAX_FLOOR_ANGLE)
+
 	grapple = Grapple.new(self)
 	dust = Dust.new()
 	add_child(dust)
+	add_child(DashBar.new(self))
 
 	if collision_shape.shape == null:
 		push_error("A CollisionShape2D-nek nincs Shape beállítva!")
@@ -193,6 +287,7 @@ func _physics_process(delta: float) -> void:
 	# IDŐZÍTŐK
 	dash_cooldown_left = maxf(dash_cooldown_left - delta, 0.0)
 	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
+	dash_combo_timer = maxf(dash_combo_timer - delta, 0.0)
 	wall_jump_lock_timer = maxf(wall_jump_lock_timer - delta, 0.0)
 
 	var direction := Input.get_axis("ui_left", "ui_right")
@@ -212,8 +307,13 @@ func _physics_process(delta: float) -> void:
 	# TALAJON VISSZATÖLTÉS
 	if is_on_floor():
 		jump_count = 0
+		is_jump_rising = false
 		air_dash_used = false
 		coyote_timer = COYOTE_TIME
+
+		# A lejtő miatti függőleges sebesség nem ugrás és nem esés.
+		if get_slope() != 0.0:
+			velocity.y = 0.0
 
 	# COYOTE TIME LEJÁRTA
 	# Ha ugrás nélkül esett le, a földi ugrás elveszik.
@@ -235,23 +335,38 @@ func _physics_process(delta: float) -> void:
 		if dash_cooldown_left <= 0.0:
 			if is_on_floor() or not air_dash_used:
 				is_dashing = true
+				speed_before_dash = velocity.x
+				dash_combo_timer = (
+					DASH_FREEZE_TIME + DASH_DURATION + DASH_COMBO_TIME
+				)
 				is_wall_sliding = false
+				dash_freeze_left = DASH_FREEZE_TIME
 				dash_time_left = DASH_DURATION
 				dash_cooldown_left = DASH_COOLDOWN
 				jump_holding = false
+				is_jump_rising = false
+				is_launched = false
 				jump_buffer_timer = 0.0
 
 				if not is_on_floor():
 					air_dash_used = true
 
 				ghost_timer = 0.0
-				velocity = Vector2(facing_direction * DASH_SPEED, 0.0)
 				create_dash_ghost()
 
 	# DASH KEZELÉSE
+	if is_dashing and dash_freeze_left > 0.0:
+		dash_freeze_left -= delta
+
+		if dash_freeze_left > 0.0:
+			return
+
+		start_dash_movement()
+
 	if is_dashing:
 		dash_time_left -= delta
-		velocity = Vector2(facing_direction * DASH_SPEED, 0.0)
+		turn_dash_on_floor()
+		velocity = dash_direction * DASH_SPEED
 
 		ghost_timer += delta
 
@@ -260,32 +375,42 @@ func _physics_process(delta: float) -> void:
 			create_dash_ghost()
 
 		if dash_time_left <= 0.0:
-			is_dashing = false
-			# Jégen a dash végén sem áll meg egy helyben.
-			velocity.x = facing_direction * SPEED if is_on_ice else 0.0
+			end_dash()
 
 	# GROUND SLIDE INDÍTÁSA
-	if Input.is_action_just_pressed("slide") and not is_dashing and not is_sliding:
-		if is_on_floor() and absf(velocity.x) >= SLIDE_MIN_SPEED:
+	# Dashből indítva gyorsabb, és a meglévő lendületet is megtartja.
+	if Input.is_action_just_pressed("slide") and not is_sliding:
+		var is_fast_enough := absf(velocity.x) >= SLIDE_MIN_SPEED
+
+		# Lejtőn állva is el lehet indulni, lefelé.
+		if is_on_floor() and (is_fast_enough or get_slope() != 0.0):
 			if set_slide_hitbox(true):
+				var slide_speed := SLIDE_SPEED
+
+				if not is_fast_enough:
+					facing_direction = signf(get_slope())
+					sprite.flip_h = facing_direction < 0
+					slide_speed = SLIDE_MIN_SPEED
+				elif dash_combo_timer > 0.0:
+					slide_speed = DASH_SLIDE_SPEED
+				elif velocity.x * facing_direction > slide_speed:
+					slide_speed = velocity.x * facing_direction
+
+				is_dashing = false
 				is_sliding = true
 				slide_timer = SLIDE_DURATION
-				velocity.x = facing_direction * SLIDE_SPEED
+				velocity.x = facing_direction * slide_speed
 				jump_holding = false
 				jump_buffer_timer = 0.0
 
 	# GROUND SLIDE KEZELÉSE
 	if is_sliding and not is_dashing:
 		slide_timer -= delta
-		
-		velocity.x = move_toward(
-			velocity.x,
-			0.0,
-			get_slide_friction() * delta
-		)
+		update_slide_speed(direction, delta)
 
 		if slide_timer <= 0.0 or not is_on_floor():
 			is_sliding = false
+			has_momentum = absf(velocity.x) > SPEED
 			set_slide_hitbox(false)
 
 	# WALL SLIDE ÉRZÉKELÉS
@@ -325,7 +450,18 @@ func _physics_process(delta: float) -> void:
 				ICE_WALL_SLIDE_GRAVITY if is_on_ice_wall else WALL_SLIDE_GRAVITY
 			)
 
-		velocity.y += get_gravity().y * gravity_multiplier * delta
+		var max_fall := (
+			FAST_FALL_SPEED if Input.is_action_pressed("ui_down")
+			else MAX_FALL_SPEED
+		)
+
+		if velocity.y < max_fall:
+			velocity.y = minf(
+				velocity.y + get_fall_gravity() * gravity_multiplier * delta,
+				max_fall
+			)
+		else:
+			velocity.y = move_toward(velocity.y, max_fall, AIR_GRAVITY * delta)
 
 		if is_wall_sliding:
 			velocity.y = minf(velocity.y, get_wall_slide_speed())
@@ -338,19 +474,36 @@ func _physics_process(delta: float) -> void:
 
 	# WALL JUMP
 	var wall_jump_started := false
+	var wall_side := 0.0
+	var is_wall_bounce := false
 
 	if (
 		jump_buffer_timer > 0.0
-		and is_on_wall()
 		and not is_on_floor()
-		and not is_dashing
 		and not is_sliding
 		and not is_crouching
 	):
-		var wall_normal := get_wall_normal()
+		is_wall_bounce = (
+			dash_combo_timer > 0.0 and dash_direction == Vector2.UP
+			and dash_freeze_left <= 0.0
+		)
 
+		if is_wall_bounce or not is_dashing:
+			wall_side = find_wall_side(
+				WALL_BOUNCE_REACH if is_wall_bounce else WALL_JUMP_REACH
+			)
+
+	if wall_side != 0.0:
+		var wall_normal := Vector2(-wall_side, 0.0)
+
+		is_dashing = false
+		is_launched = false
+		dash_combo_timer = 0.0
 		velocity.x = wall_normal.x * WALL_JUMP_HORIZONTAL
-		velocity.y = WALL_JUMP_VERTICAL
+		start_jump(
+			WALL_BOUNCE_VERTICAL if is_wall_bounce else WALL_JUMP_VERTICAL,
+			WALL_JUMP_HOLD_TIME
+		)
 
 		facing_direction = sign(velocity.x)
 		sprite.flip_h = facing_direction < 0
@@ -360,11 +513,6 @@ func _physics_process(delta: float) -> void:
 		# Egy további levegőbeli ugrás marad.
 		jump_count = 1
 
-		jump_buffer_timer = 0.0
-		jump_hold_timer = 0.0
-		jump_holding = true
-		jump_animation_started = false
-
 		wall_jump_lock_timer = WALL_JUMP_LOCK_TIME
 		is_wall_sliding = false
 		wall_jump_started = true
@@ -372,6 +520,12 @@ func _physics_process(delta: float) -> void:
 	# A feldobás eleje alatt az ugrás gomb ne fékezze le a játékost.
 	if is_launched and velocity.y >= JUMP_VELOCITY:
 		is_launched = false
+
+	# DASH-UGRÁS ÉS SLIDE-UGRÁS
+	var jump_power := 1.0
+
+	if jump_buffer_timer > 0.0 and not wall_jump_started:
+		jump_power = prepare_combo_jump(direction)
 
 	# NORMÁL UGRÁS ÉS DOUBLE JUMP
 	if (
@@ -383,35 +537,43 @@ func _physics_process(delta: float) -> void:
 		and not wall_jump_started
 	):
 		if jump_count < MAX_JUMPS:
-			velocity.y = JUMP_VELOCITY
+			var is_ground_jump := jump_count == 0
 
 			if is_on_slime:
-				velocity.y *= SLIME_JUMP_MULTIPLIER
+				jump_power *= SLIME_JUMP_MULTIPLIER
 
-			create_jump_dust(jump_count == 0)
+			start_jump(
+				(JUMP_VELOCITY if is_ground_jump else AIR_JUMP_VELOCITY)
+				* jump_power,
+				MAX_JUMP_HOLD_TIME if is_ground_jump else AIR_JUMP_HOLD_TIME
+			)
+
+			# Felfelé futva a lejtő is dob rajta, különben beleugrana.
+			if is_on_floor() and velocity.x * get_slope() < 0.0:
+				var ground_velocity := velocity.x * get_floor_normal().orthogonal()
+				velocity.x = -ground_velocity.x
+				velocity.y -= absf(ground_velocity.y)
+				jump_speed = velocity.y
+
+			create_jump_dust(is_ground_jump)
 			jump_count += 1
-
-			jump_animation_started = false
-			jump_hold_timer = 0.0
-			jump_holding = true
-			jump_buffer_timer = 0.0
 			is_wall_sliding = false
 
 	# UGRÁSMAGASSÁG SZABÁLYOZÁSA
 	if jump_holding and not is_dashing and not is_sliding:
 		if (
 			Input.is_action_pressed("ui_accept")
-			and jump_hold_timer < MAX_JUMP_HOLD_TIME
+			and jump_hold_timer > 0.0
 			and velocity.y < 0.0
 		):
-			velocity.y -= JUMP_HOLD_FORCE * delta
-			jump_hold_timer += delta
+			velocity.y = minf(velocity.y, jump_speed)
+			jump_hold_timer -= delta
 		else:
 			jump_holding = false
 
 	# DASH MOZGÁS
 	if is_dashing:
-		velocity.x = facing_direction * DASH_SPEED
+		velocity = dash_direction * DASH_SPEED
 
 	# SLIDE MOZGÁS
 	elif is_sliding:
@@ -438,9 +600,9 @@ func _physics_process(delta: float) -> void:
 	elif wall_jump_lock_timer > 0.0:
 		pass
 
-	# KAMPÓ UTÁNI LENDÜLET
-	elif has_swing_momentum:
-		move_with_swing_momentum(direction, delta)
+	# LENDÜLET
+	elif has_momentum and not (is_on_ice and is_on_floor()):
+		move_with_momentum(direction, delta)
 
 	# JÉGEN MOZGÁS
 	elif is_on_ice and is_on_floor():
@@ -449,13 +611,13 @@ func _physics_process(delta: float) -> void:
 	# NORMÁL MOZGÁS
 	else:
 		if direction != 0:
-			velocity.x = direction * get_run_speed()
+			run(direction, delta)
 		elif is_wall_beside(delta):
 			velocity.x = wall_slide_side * WALL_STICK_SPEED
 		elif has_ice_momentum:
 			velocity.x = move_toward(velocity.x, 0.0, ICE_FRICTION * delta)
 		else:
-			velocity.x = move_toward(velocity.x, 0.0, SPEED)
+			run(0.0, delta)
 
 	# Aki irányít, ugrik, dashel vagy talajt ért, az elengedte a falat.
 	if (
@@ -470,6 +632,8 @@ func _physics_process(delta: float) -> void:
 	collision_shape.position.x = normal_hitbox_position.x
 	
 	# FIZIKAI MOZGÁS
+	correct_corners(delta)
+	update_floor_snap(delta)
 	var position_before := global_position
 	var fall_speed := velocity.y
 	move_with_wind(wind.x, delta)
@@ -500,8 +664,8 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = facing_direction < 0
 		wall_slide_side = facing_direction
 		velocity.y = minf(velocity.y, get_wall_slide_speed())
-		air_dash_used = false
 		jump_holding = false
+		is_jump_rising = false
 		landing = true
 		jump_count = 0
 
@@ -516,35 +680,259 @@ func _physics_process(delta: float) -> void:
 	was_on_floor = is_on_floor()
 
 	create_sliding_dust(delta)
+	create_momentum_trail(delta)
 
 	# ANIMÁCIÓK
 	update_animation()
+	fit_sprite_to_slope()
+
+
+# DASH
+# Az irányt csak a pillanatnyi megállás végén olvassuk ki, így az átlós
+# dashhez nem kell a két gombot pontosan egyszerre lenyomni.
+func start_dash_movement() -> void:
+	var input := Vector2(
+		signf(Input.get_axis("ui_left", "ui_right")), 0.0
+	)
+
+	# Kontrolleren a kicsit ferdén tartott kar még vízszintesnek számít.
+	if Input.is_action_pressed("ui_up"):
+		input.y -= 1.0
+	if Input.is_action_pressed("ui_down"):
+		input.y += 1.0
+
+	if input == Vector2.ZERO:
+		input.x = facing_direction
+
+	is_low_dash = false
+	dash_direction = input.normalized()
+
+	if input.x != 0.0:
+		facing_direction = input.x
+		sprite.flip_h = facing_direction < 0
+
+	speed_before_dash *= facing_direction
+
+
+# Lefelé dashelve a földön vízszintesen halad tovább.
+func turn_dash_on_floor() -> void:
+	if is_on_floor() and dash_direction.y > 0.0:
+		is_low_dash = true
+		dash_direction = Vector2(facing_direction, 0.0)
+
+
+# A dash lendülete nem vész el, a futásnál gyorsabban megy tovább.
+func end_dash() -> void:
+	is_dashing = false
+	velocity = dash_direction * DASH_END_SPEED
+
+	if dash_direction.y < 0.0:
+		velocity.y = dash_direction.y * DASH_END_SPEED_UP
+
+	if dash_direction.x != 0.0:
+		velocity.x = facing_direction * maxf(absf(velocity.x), speed_before_dash)
+
+	has_momentum = absf(velocity.x) > SPEED
+
+
+# UGRÁS
+func start_jump(speed: float, hold_time: float) -> void:
+	velocity.y = speed
+	jump_speed = speed
+	jump_hold_timer = hold_time
+	jump_holding = true
+	is_jump_rising = true
+	jump_buffer_timer = 0.0
+	jump_animation_started = false
+
+
+func get_fall_gravity() -> float:
+	var is_held := Input.is_action_pressed("ui_accept")
+
+	if velocity.y >= 0.0:
+		is_jump_rising = false
+	elif is_jump_rising and not is_held:
+		return AIR_GRAVITY * JUMP_CUT_GRAVITY
+
+	if is_held and not is_launched and absf(velocity.y) < APEX_SPEED:
+		return AIR_GRAVITY * APEX_GRAVITY
+
+	return AIR_GRAVITY
+
+
+# Melyik oldalon van fal a megadott távolságon belül (-1, 1, vagy 0).
+func find_wall_side(reach: float) -> float:
+	if is_on_wall():
+		return -signf(get_wall_normal().x)
+
+	for side: float in [facing_direction, -facing_direction]:
+		if test_move(global_transform, Vector2(side * reach, 0.0)):
+			return side
+
+	return 0.0
+
+
+# FUTÁS
+func run(direction: float, delta: float) -> void:
+	var change := RUN_ACCELERATION if direction != 0.0 else RUN_FRICTION
+
+	if not is_on_floor():
+		change *= AIR_CONTROL
+
+	velocity.x = move_toward(velocity.x, direction * get_run_speed(), change * delta)
+
+
+# SAROK
+# Ha ugrás vagy dash közben csak a széle akad el, kicsit arrébb tolja.
+func correct_corners(delta: float) -> void:
+	if is_on_floor() or is_sliding or slide_hitbox_active:
+		return
+
+	var motion := velocity * delta
+
+	if velocity.y < 0.0:
+		var up := Vector2(0.0, motion.y)
+		var side := signf(velocity.x) if velocity.x != 0.0 else facing_direction
+
+		if try_nudge(up, Vector2(side, 0.0)):
+			return
+
+		# Haladás közben csak előre, különben visszarántaná.
+		if absf(velocity.x) < SPEED * 0.5 and try_nudge(up, Vector2(-side, 0.0)):
+			return
+
+	if is_dashing and dash_direction.y == 0.0:
+		var forward := Vector2(motion.x, 0.0)
+
+		if not try_nudge(forward, Vector2.UP):
+			try_nudge(forward, Vector2.DOWN)
+
+
+# Megkeresi a legkisebb eltolást, amivel a mozgás már szabad.
+func try_nudge(motion: Vector2, side: Vector2) -> bool:
+	if not test_move(global_transform, motion):
+		return false
+
+	for distance in range(1, CORNER_CORRECTION + 1):
+		var offset := side * distance
+
+		if test_move(global_transform, offset):
+			return false
+
+		if not test_move(global_transform.translated(offset), motion):
+			global_position += offset
+			return true
+
+	return false
 
 
 # Dash közben egy lépés nagyobb, mint egy lézersugár vagy lövedék, ezért
 # az egész megtett utat megnézzük, nem csak azt, ahova érkezett.
 func hit_hazards_on_path(position_before: Vector2) -> void:
-	var size := collision_shape.shape.get_rect().size
-	var center := collision_shape.global_position
 	var motion := global_position - position_before
-
-	var path := RectangleShape2D.new()
-	path.size = size + motion.abs()
+	# A hitboxnál rövidebb lépésekben, így lejtőn is csak a valódi utat nézi.
+	var steps := ceili(motion.length() / (normal_hitbox_size.x / 2.0))
 
 	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = path
-	query.transform = Transform2D(0.0, center - motion / 2.0)
+	query.shape = collision_shape.shape
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 
-	for hit in get_world_2d().direct_space_state.intersect_shape(query):
-		if hit.collider.is_in_group("thin_hazard"):
-			hit.collider.hit_body(self)
+	for i in steps + 1:
+		query.transform = collision_shape.global_transform.translated(
+			-motion * i / maxf(steps, 1.0)
+		)
+
+		for hit in get_world_2d().direct_space_state.intersect_shape(query):
+			if hit.collider.is_in_group("thin_hazard"):
+				hit.collider.hit_body(self)
+
+				if is_dead:
+					return
+
+
+# A talaj dőlése: 0 = vízszintes, pozitív = jobbra lejt, negatív = balra.
+# Az értéke a szög szinusza, így a gyorsulást is ez adja.
+func get_slope() -> float:
+	if not is_on_floor():
+		return 0.0
+
+	var slope := get_floor_normal().x
+
+	return slope if absf(slope) >= MIN_SLOPE else 0.0
+
+
+# Lefelé gyorsul és nem jár le, vízszintesen és felfelé lassul.
+func update_slide_speed(direction: float, delta: float) -> void:
+	var slope := get_slope()
+	var is_downhill := slope * velocity.x > 0.0
+
+	if is_downhill and not is_on_slime:
+		# Az aljára érve még egy teljes slide-nyi ideig csúszik tovább.
+		slide_timer = SLIDE_DURATION
+
+		if absf(velocity.x) < SLOPE_SLIDE_MAX_SPEED:
+			velocity.x = move_toward(
+				velocity.x,
+				signf(slope) * SLOPE_SLIDE_MAX_SPEED,
+				absf(slope) * SLOPE_SLIDE_ACCELERATION * delta
+			)
+
+		# Hosszú lejtőn visszafelé irányítva lehet abbahagyni.
+		if direction * velocity.x < 0.0:
+			slide_timer = 0.0
+
+		return
+
+	var friction := get_slide_friction()
+
+	if slope != 0.0 and not is_on_slime:
+		friction += absf(slope) * get_gravity().y
+
+	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+	# Felfelé elfogyott a lendület.
+	if slope != 0.0 and velocity.x == 0.0:
+		slide_timer = 0.0
+
+
+# Gyorsabban haladva messzebb kerül a lejtő, ezért erősebben kell tapadni,
+# különben lefelé pattogna.
+func update_floor_snap(delta: float) -> void:
+	var speed := absf(velocity.x) + absf(wind_velocity)
+	var snap := speed * delta * tan(floor_max_angle) + 1.0
+
+	floor_snap_length = snap if get_slope() != 0.0 else minf(snap, MAX_FLAT_SNAP)
+
+
+# Lejtőn a láb a talajra kerül, slide és dash közben a kép is megdől.
+func fit_sprite_to_slope() -> void:
+	var slope := get_slope()
+	var angle := asin(slope)
+	var half_width := collision_shape.shape.get_rect().size.x / 2.0
+
+	# Fokozatosan, hogy a lejtő elején ne ugorjon egyet a kép.
+	ground_drop = move_toward(ground_drop, half_width * absf(tan(angle)), 2.0)
+
+	var wanted_angle := angle if is_sliding or is_dashing else 0.0
+	sprite.rotation = rotate_toward(sprite.rotation, wanted_angle, 0.2)
+
+	# A talp körül fordul, ne a kép közepe körül.
+	var feet := Vector2(
+		normal_hitbox_position.x,
+		normal_hitbox_position.y + normal_hitbox_size.y / 2.0
+	)
+	var from_feet := Vector2(sprite.position.x, sprite_base_y) - feet
+
+	sprite.position = (
+		feet + from_feet.rotated(sprite.rotation) + Vector2(0.0, ground_drop)
+	)
 
 
 # Minden más mozgást leállít, mielőtt a kampó átveszi az irányítást.
 func prepare_for_grapple() -> void:
 	is_dashing = false
+	is_jump_rising = false
 	is_sliding = false
 	is_wall_sliding = false
 	is_launched = false
@@ -553,18 +941,22 @@ func prepare_for_grapple() -> void:
 	is_on_slime = false
 	is_on_slime_wall = false
 	has_ice_momentum = false
-	has_swing_momentum = false
+	has_momentum = false
 	jump_holding = false
 	landing = false
 	wall_slide_side = 0.0
 	wall_jump_lock_timer = 0.0
 	coyote_timer = 0.0
 	wind_velocity = 0.0
+	floor_snap_length = 1.0
+	# A kampó visszatölti a dasht, így kampó-dash-kampó láncba fűzhető.
+	dash_cooldown_left = 0.0
+	dash_combo_timer = 0.0
 
 
 # Elengedés után még egy ugrás és egy dash jár a levegőben.
 func finish_grapple() -> void:
-	has_swing_momentum = true
+	has_momentum = true
 	jump_count = 1
 	jump_buffer_timer = 0.0
 	air_dash_used = false
@@ -579,21 +971,92 @@ func after_grapple_move() -> void:
 	sprite.position.x = -8.0 if facing_direction < 0 else 0.0
 	sprite.speed_scale = 1.0
 	was_on_floor = is_on_floor()
+	fit_sprite_to_slope()
 
 	if not bounce_on_landing():
 		play_animation("jump" if velocity.y < 0.0 else "fall")
 
 
-# A futásnál gyorsabb lendületet nem veszi el, csak ha ellene irányít.
-func move_with_swing_momentum(direction: float, delta: float) -> void:
-	var change := SWING_AIR_ACCELERATION
+# Földről, dash vagy slide közben ugorva az ugrás viszi tovább a lendületet.
+# A sima ugrás indítja majd el, itt csak a sebességet készítjük elő.
+# Azt adja vissza, hányszor akkora legyen az ugrás ereje.
+func prepare_combo_jump(direction: float) -> float:
+	if jump_count > 0 or not (is_on_floor() or coyote_timer > 0.0):
+		return 1.0
 
-	if direction == 0.0 or (
-		velocity.x * direction > 0.0 and absf(velocity.x) > SPEED
-	):
-		change = SWING_AIR_FRICTION
+	# Visszafelé irányítva sima ugrás lesz.
+	var is_dash_jump := (
+		dash_combo_timer > 0.0
+		and dash_freeze_left <= 0.0
+		and dash_direction.x != 0.0
+		and direction * facing_direction >= 0.0
+	)
+
+	if not is_sliding and not is_dash_jump:
+		return 1.0
+
+	# Slide közben csak ott lehet ugrani, ahol fel is tud állni.
+	if slide_hitbox_active and not set_slide_hitbox(false):
+		return 1.0
+
+	var is_low := is_dash_jump and is_low_dash
+	var speed := DASH_JUMP_SPEED if is_dash_jump else SLIDE_JUMP_SPEED
+
+	if is_low:
+		speed = LOW_DASH_JUMP_SPEED
+
+	# A dash saját sebessége nem számít, csak az előtte meglévő lendület.
+	speed = maxf(
+		speed,
+		speed_before_dash if is_dashing else velocity.x * facing_direction
+	)
+
+	if is_on_slime:
+		speed *= SLIME_SPEED_MULTIPLIER
+
+	is_dashing = false
+	is_sliding = false
+	dash_combo_timer = 0.0
+	velocity = Vector2(facing_direction * speed, 0.0)
+	has_momentum = true
+	return LOW_DASH_JUMP_POWER if is_low else 1.0
+
+
+# A futásnál gyorsabb lendületet nem veszi el azonnal, csak lassan fogy.
+func move_with_momentum(direction: float, delta: float) -> void:
+	var is_running := is_on_floor() and velocity.y >= 0.0
+	var is_fast := absf(velocity.x) > SPEED
+	var is_forward := velocity.x * direction > 0.0
+
+	# Lassan már nincs mit megőrizni: a szokásos, azonnali irányítás.
+	if (direction != 0.0 and not is_fast) or (is_running and not is_forward):
+		run(direction, delta)
+		has_momentum = false
+		return
+
+	var change := MOMENTUM_AIR_FRICTION
+
+	if is_running:
+		change = MOMENTUM_GROUND_FRICTION
+	elif direction != 0.0 and not is_forward:
+		change = MOMENTUM_TURN_ACCELERATION
 
 	velocity.x = move_toward(velocity.x, direction * SPEED, change * delta)
+
+
+# Utánkép, hogy látszódjon, mikor halad a futásnál gyorsabban.
+func create_momentum_trail(delta: float) -> void:
+	if is_dashing or absf(velocity.x) < MOMENTUM_TRAIL_SPEED:
+		return
+
+	if not has_momentum and not is_sliding:
+		return
+
+	ghost_timer += delta
+
+	if ghost_timer >= GHOST_INTERVAL:
+		ghost_timer = 0.0
+		create_dash_ghost()
 
 
 # Az összes zóna együtt, így a szembe fújók kioltják egymást.
@@ -616,7 +1079,7 @@ func apply_vertical_wind(wind_speed: float, delta: float) -> void:
 
 		# A gravitációt is le kell győznie.
 		if not is_on_floor():
-			lift += get_gravity().y
+			lift += AIR_GRAVITY
 
 		velocity.y = maxf(velocity.y - lift * delta, wind_speed)
 
@@ -649,6 +1112,18 @@ func move_with_wind(wind_speed: float, delta: float) -> void:
 # Jégen a sebesség csak fokozatosan változik.
 func move_on_ice(direction: float, max_speed: float, delta: float) -> void:
 	var change := ICE_FRICTION if direction == 0.0 else ICE_ACCELERATION
+	var slope := get_slope()
+
+	# Jeges lejtőn magától is lecsúszik.
+	velocity.x += slope * get_gravity().y * delta
+
+	# A lejtőn szerzett sebességet lefelé irányítva nem fékezi.
+	if slope * direction > 0.0 and velocity.x * direction > max_speed:
+		velocity.x = clampf(
+			velocity.x, -SLOPE_SLIDE_MAX_SPEED, SLOPE_SLIDE_MAX_SPEED
+		)
+		return
+
 	velocity.x = move_toward(velocity.x, direction * max_speed, change * delta)
 
 
@@ -679,8 +1154,10 @@ func update_surface(direction: float) -> void:
 		and is_touching(wall_side, "ice")
 	)
 
-	if is_on_floor() or is_on_wall() or is_dashing:
-		has_swing_momentum = false
+	if is_on_wall() or is_dashing or is_on_slime:
+		has_momentum = false
+	elif is_on_floor() and absf(velocity.x) <= SPEED:
+		has_momentum = false
 
 	if is_on_ice:
 		has_ice_momentum = true
@@ -714,7 +1191,7 @@ func is_touching(side: Vector2, group: String) -> bool:
 		# A slime csak azt az oldalt teszi ragacsossá, amelyikre rakták.
 		var up: Vector2 = -hit.collider.global_transform.y.normalized()
 
-		if group != "slime" or up.dot(side) < -0.7:
+		if group != "slime" or up.dot(side) < -0.6:
 			return true
 
 	return false
@@ -815,6 +1292,15 @@ func update_animation() -> void:
 	# GROUND SLIDE
 	if is_sliding:
 		play_animation("slide")
+
+		# Az utolsó kocka a felállás: hosszú lejtőn addig fekve marad.
+		if (
+			sprite.animation == "slide"
+			and sprite.frame > SLIDE_LYING_FRAME
+			and slide_timer > SLIDE_GET_UP_TIME
+		):
+			sprite.set_frame_and_progress(SLIDE_LYING_FRAME, 0.0)
+
 		return
 
 	# WALL SLIDE
@@ -873,6 +1359,26 @@ func play_animation(animation_name: String) -> void:
 		sprite.play(animation_name)
 
 
+# Van-e feltöltött, felhasználható dash.
+func can_dash_again() -> bool:
+	return dash_cooldown_left <= 0.0 and not air_dash_used
+
+
+# 0: most dashelt, 1: letelt a várakozás.
+func get_dash_charge() -> float:
+	return 1.0 - dash_cooldown_left / DASH_COOLDOWN
+
+
+# A dash-kristály hívja. Hamis, ha nincs mit tölteni, ilyenkor nem fogy el.
+func refill_dash() -> bool:
+	if is_dead or is_on_floor() or can_dash_again():
+		return false
+
+	dash_cooldown_left = 0.0
+	air_dash_used = false
+	return true
+
+
 # POR
 # A talaj vagy a fal anyagához illő színű.
 func get_dust_color() -> Color:
@@ -885,7 +1391,9 @@ func get_dust_color() -> Color:
 func get_feet_position() -> Vector2:
 	var half_height := collision_shape.shape.get_rect().size.y / 2.0
 
-	return collision_shape.global_position + Vector2(0.0, half_height - 1.0)
+	return collision_shape.global_position + Vector2(
+		0.0, half_height - 1.0 + ground_drop
+	)
 
 
 # Minél nagyobbat esett, annál több por száll fel kétoldalt.
@@ -979,6 +1487,8 @@ func create_dash_ghost() -> void:
 	ghost.modulate = Color(0.549, 0.541, 0.52, 0.651)
 	ghost.z_index = sprite.z_index - 1
 
+	# Áll, csak halványul, ezért nem kell a lépések között mozgatni.
+	ghost.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_tree().current_scene.add_child(ghost)
 	ghost.global_position = sprite.global_position
 
@@ -1008,7 +1518,7 @@ func bounce_on_landing() -> bool:
 		var collision := get_slide_collision(i)
 		var collider := collision.get_collider()
 
-		if collision.get_normal().y < -0.7 and collider.has_method("bounce"):
+		if collision.get_normal().y < -0.6 and collider.has_method("bounce"):
 			collider.bounce(self)
 			return true
 
@@ -1018,10 +1528,10 @@ func bounce_on_landing() -> bool:
 # Feldobja a játékost a megadott magasságba (pixel).
 func launch(height: float) -> void:
 	grapple.drop()
-	has_swing_momentum = false
-	velocity.y = -sqrt(2.0 * get_gravity().y * height)
+	velocity.y = -sqrt(2.0 * AIR_GRAVITY * height)
 
 	is_launched = true
+	is_jump_rising = false
 	is_dashing = false
 	is_sliding = false
 	is_wall_sliding = false
@@ -1036,7 +1546,7 @@ func launch(height: float) -> void:
 
 
 # wait_for_floor = false: ha nincs alatta talaj (pl. kiesett a pályáról).
-func die(wait_for_floor := true) -> void:
+func die() -> void:
 	if is_dead:
 		return
 
@@ -1055,7 +1565,7 @@ func die(wait_for_floor := true) -> void:
 
 	# Halálanimáció
 	if sprite.sprite_frames.has_animation("death"):
-		sprite.play("death")
+		play_death_animation()
 	else:
 		var tween := create_tween()
 		tween.set_parallel(true)
@@ -1066,21 +1576,27 @@ func die(wait_for_floor := true) -> void:
 	create_death_particles()
 	shake_camera()
 
-	# Megvárjuk, amíg a karakter leér a talajra.
-	var fall_timer := 0.0
+	await get_tree().create_timer(RESPAWN_TIME, false).timeout
 
-	while wait_for_floor and not is_on_floor() and fall_timer < 5.0:
-		await get_tree().create_timer(0.05, false).timeout
-		fall_timer += 0.05
+	# Közben az R gomb már újratölthette a pályát.
+	if is_inside_tree():
+		get_tree().reload_current_scene()
 
-	# Rövid várakozás a földet érés után.
-	await get_tree().create_timer(0.5, false).timeout
 
-	get_tree().reload_current_scene()
+# Úgy gyorsítja az animációt, hogy az újraéledésig végigérjen.
+func play_death_animation() -> void:
+	var frames := sprite.sprite_frames
+	var length := (
+		frames.get_frame_count("death") / frames.get_animation_speed("death")
+	)
+
+	sprite.speed_scale = maxf(length / RESPAWN_TIME, 1.0)
+	sprite.play("death")
 
 
 func create_death_particles() -> void:
 	var effect := Node2D.new()
+	effect.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = global_position
 
