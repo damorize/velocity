@@ -2,6 +2,7 @@
 extends CharacterBody2D
 
 const Grapple := preload("res://scripts/kampo.gd")
+const Dust := preload("res://scripts/por.gd")
 
 const SPEED = 300.0
 const JUMP_VELOCITY = -220.0
@@ -76,6 +77,11 @@ const JUMP_BUFFER_TIME = 0.12
 # Peremről lelépve ennyi ideig még földi ugrásnak számít az ugrás.
 const COYOTE_TIME = 0.1
 
+# DUST
+# Ennél lassabb leérkezésnél nem porzik.
+const DUST_MIN_LAND_SPEED = 120.0
+const DUST_INTERVAL = 0.04
+
 var ghost_timer := 0.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -116,6 +122,9 @@ var is_on_slime_wall := false
 # amíg nem irányít, vagy hozzá nem ér máshoz.
 var has_ice_momentum := false
 
+var dust: Dust
+var dust_timer := 0.0
+
 var grapple: Grapple
 var has_swing_momentum := false
 
@@ -140,6 +149,8 @@ func _ready() -> void:
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 
 	grapple = Grapple.new(self)
+	dust = Dust.new()
+	add_child(dust)
 
 	if collision_shape.shape == null:
 		push_error("A CollisionShape2D-nek nincs Shape beállítva!")
@@ -344,6 +355,8 @@ func _physics_process(delta: float) -> void:
 		facing_direction = sign(velocity.x)
 		sprite.flip_h = facing_direction < 0
 
+		create_wall_jump_dust(wall_normal.x)
+
 		# Egy további levegőbeli ugrás marad.
 		jump_count = 1
 
@@ -375,6 +388,7 @@ func _physics_process(delta: float) -> void:
 			if is_on_slime:
 				velocity.y *= SLIME_JUMP_MULTIPLIER
 
+			create_jump_dust(jump_count == 0)
 			jump_count += 1
 
 			jump_animation_started = false
@@ -457,6 +471,7 @@ func _physics_process(delta: float) -> void:
 	
 	# FIZIKAI MOZGÁS
 	var position_before := global_position
+	var fall_speed := velocity.y
 	move_with_wind(wind.x, delta)
 	update_surface(direction)
 
@@ -492,12 +507,15 @@ func _physics_process(delta: float) -> void:
 
 	# LAND ÉRZÉKELÉS
 	if not was_on_floor and is_on_floor():
+		create_land_dust(fall_speed)
 		landing = true
 		jump_count = 0
 		air_dash_used = false
 		jump_holding = false
 
 	was_on_floor = is_on_floor()
+
+	create_sliding_dust(delta)
 
 	# ANIMÁCIÓK
 	update_animation()
@@ -853,6 +871,87 @@ func play_animation(animation_name: String) -> void:
 
 	if sprite.animation != animation_name or not sprite.is_playing():
 		sprite.play(animation_name)
+
+
+# POR
+# A talaj vagy a fal anyagához illő színű.
+func get_dust_color() -> Color:
+	if is_on_slime or is_on_slime_wall:
+		return Dust.SLIME
+
+	return Dust.ICE if is_on_ice or is_on_ice_wall else Dust.DUST
+
+
+func get_feet_position() -> Vector2:
+	var half_height := collision_shape.shape.get_rect().size.y / 2.0
+
+	return collision_shape.global_position + Vector2(0.0, half_height - 1.0)
+
+
+# Minél nagyobbat esett, annál több por száll fel kétoldalt.
+func create_land_dust(fall_speed: float) -> void:
+	if fall_speed < DUST_MIN_LAND_SPEED:
+		return
+
+	var strength := clampf(fall_speed / 600.0, 0.35, 1.0)
+
+	for side: float in [-1.0, 1.0]:
+		dust.puff(
+			get_feet_position() + Vector2(side * 5.0, 0.0),
+			roundi(9.0 * strength),
+			Vector2(side * 130.0 * strength, -20.0),
+			get_dust_color()
+		)
+
+
+func create_jump_dust(from_ground: bool) -> void:
+	# A levegőbeli ugrásnál csak egy kis pamacs marad alatta.
+	if from_ground:
+		dust.puff(
+			get_feet_position(), 9, Vector2(-velocity.x * 0.2, -15.0),
+			get_dust_color(), Vector2(7, 1), Vector2(55, 10)
+		)
+	else:
+		dust.puff(
+			get_feet_position(), 6, Vector2(0.0, 60.0),
+			Dust.DUST, Vector2(6, 1), Vector2(35, 10)
+		)
+
+
+func create_wall_jump_dust(away: float) -> void:
+	dust.puff(
+		get_wall_position(-away), 9, Vector2(away * 60.0, 30.0),
+		get_dust_color(), Vector2(1, 7), Vector2(20, 45)
+	)
+
+
+# Falcsúszás és slide közben folyamatosan porzik.
+func create_sliding_dust(delta: float) -> void:
+	dust_timer -= delta
+
+	if dust_timer > 0.0:
+		return
+
+	if is_wall_sliding:
+		dust_timer = DUST_INTERVAL * 1.5
+		dust.puff(
+			get_wall_position(facing_direction), 2,
+			Vector2(-facing_direction * 40.0, -30.0),
+			get_dust_color(), Vector2(1, 4), Vector2(15, 15)
+		)
+	elif is_sliding and is_on_floor():
+		dust_timer = DUST_INTERVAL
+		dust.puff(
+			get_feet_position() - Vector2(signf(velocity.x) * 8.0, 0.0), 2,
+			Vector2(-signf(velocity.x) * 50.0, -35.0), get_dust_color()
+		)
+
+
+# A fal és a játékos érintkezése, a lába közelében.
+func get_wall_position(side: float) -> Vector2:
+	var half_width := collision_shape.shape.get_rect().size.x / 2.0
+
+	return get_feet_position() + Vector2(side * half_width, -6.0)
 
 
 func create_dash_ghost() -> void:
