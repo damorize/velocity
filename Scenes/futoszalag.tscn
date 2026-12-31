@@ -6,7 +6,6 @@
 size = Vector2(96, 32)
 
 [node name="Futoszalag" type="StaticBody2D"]
-texture_filter = 1
 script = ExtResource("1_szalag")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

@@ -15,20 +15,20 @@ const AIR_CONTROL = 0.75
 # JUMP
 # Az ugrás a gomb nyomva tartásáig, de legfeljebb a megadott ideig tartja a
 # kezdősebességét. Korán elengedve a gravitáció gyorsabban megfogja.
-const JUMP_VELOCITY = -480.0
+const JUMP_VELOCITY = -470.0
 const MAX_JUMP_HOLD_TIME = 0.09
-const AIR_JUMP_VELOCITY = -430.0
+const AIR_JUMP_VELOCITY = -420.0
 const AIR_JUMP_HOLD_TIME = 0.04
 const MAX_JUMPS = 2
 const JUMP_CUT_GRAVITY = 1.8
 
 # GRAVITY
 # A játékosé jóval erősebb a projekt gravitációjánál, így nem lebeg.
-const AIR_GRAVITY = 2200.0
+const AIR_GRAVITY = 2100.0
 # Az ugrás csúcsán, nyomva tartott gombbal egy pillanatra lelassul.
-const APEX_SPEED = 90.0
+const APEX_SPEED = 100.0
 const APEX_GRAVITY = 0.5
-const MAX_FALL_SPEED = 560.0
+const MAX_FALL_SPEED = 540.0
 # A lefelé gombot nyomva tartva.
 const FAST_FALL_SPEED = 800.0
 
@@ -102,11 +102,11 @@ const SLIDE_JUMP_SPEED = 430.0
 
 # WALL JUMP
 const WALL_JUMP_HORIZONTAL = 360.0
-const WALL_JUMP_VERTICAL = -460.0
+const WALL_JUMP_VERTICAL = -450.0
 const WALL_JUMP_HOLD_TIME = 0.07
 const WALL_JUMP_LOCK_TIME = 0.12
 # Falpattanás: fal mellett felfelé dashelve, majd ugorva.
-const WALL_BOUNCE_VERTICAL = -640.0
+const WALL_BOUNCE_VERTICAL = -625.0
 const WALL_BOUNCE_REACH = 10.0
 
 # GROUND SLIDE
@@ -129,6 +129,14 @@ const JUMP_BUFFER_TIME = 0.12
 # Peremről lelépve ennyi ideig még földi ugrásnak számít az ugrás.
 const COYOTE_TIME = 0.1
 
+# SPRITE
+# A nagy fej kilóg a hitboxból: fali csúszáskor ennyivel húzzuk el a faltól.
+const WALL_SPRITE_GAP = 3.0
+# Ennél gyorsabban leérkezve guggol bele a földet érésbe.
+const LAND_ANIMATION_SPEED = 250.0
+# Dash közben legfeljebb ennyire dől a repülés irányába (fok).
+const MAX_DASH_TILT = 75.0
+
 # RESPAWN
 # A halál után ennyi idővel már újra lehet játszani.
 const RESPAWN_TIME = 0.3
@@ -142,9 +150,6 @@ const MIN_SLOPE = 0.08
 # meredekséggel nő, 90 foknál lenne ekkora.
 const SLOPE_SLIDE_MAX_SPEED = 700.0
 const SLOPE_SLIDE_ACCELERATION = 1800.0
-# A slide animáció utolsó fekvő kockája, és mennyivel a vége előtt áll fel.
-const SLIDE_LYING_FRAME = 2
-const SLIDE_GET_UP_TIME = 0.1
 # Lapos talajon legfeljebb ennyit tapad lefelé, hogy a peremről leessen.
 const MAX_FLAT_SNAP = 14.0
 
@@ -166,6 +171,8 @@ var slide_hitbox_active := false
 
 var jump_count := 0
 var jump_animation_started := false
+# Az utolsó ugrás a falról indult.
+var is_wall_jump_animation := false
 var jump_hold_timer := 0.0
 var jump_holding := false
 # A mostani ugrás kezdősebessége, és hogy még tart-e az emelkedése.
@@ -237,8 +244,6 @@ func _ready() -> void:
 	# az emelkedő platform lendületét viszont kapja meg.
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 
-	# Lejtőn fel és le is ugyanolyan gyorsan mozog, mint vízszintesen.
-	floor_constant_speed = true
 	floor_max_angle = deg_to_rad(MAX_FLOOR_ANGLE)
 
 	grapple = Grapple.new(self)
@@ -259,11 +264,12 @@ func _ready() -> void:
 		normal_hitbox_position = collision_shape.position
 	else:
 		push_error("A slide hitboxhoz RectangleShape2D szükséges!")
-	sprite.position.x = 0.0
-	
+	place_sprite()
 
 
 func _physics_process(delta: float) -> void:
+	update_constant_speed()
+
 
 		# HALÁL ALATTI MOZGÁS
 	if is_dead:
@@ -429,17 +435,7 @@ func _physics_process(delta: float) -> void:
 		facing_direction = -sign(wall_normal.x)
 		sprite.flip_h = facing_direction < 0
 
-		if facing_direction < 0:
-			sprite.position.x = -4.0
-		else:
-			sprite.position.x = -4.0
-
-	else:
-	# Normál sprite pozíció irány szerint
-		if facing_direction < 0:
-			sprite.position.x = -8.0
-		else:
-			sprite.position.x = 0.0
+	place_sprite()
 
 	# GRAVITÁCIÓ
 	if not is_on_floor() and not is_dashing:
@@ -507,6 +503,7 @@ func _physics_process(delta: float) -> void:
 
 		facing_direction = sign(velocity.x)
 		sprite.flip_h = facing_direction < 0
+		is_wall_jump_animation = true
 
 		create_wall_jump_dust(wall_normal.x)
 
@@ -577,11 +574,7 @@ func _physics_process(delta: float) -> void:
 
 	# SLIDE MOZGÁS
 	elif is_sliding:
-		# Normál sprite pozíció irány szerint
-		if facing_direction < 0:
-			sprite.position.x = 2.0
-		else:
-			sprite.position.x = -10.0
+		pass
 	
 	# SZŰK HELYEN MOZGÁS, AMÍG NEM TUD FELÁLLNI
 	elif slide_hitbox_active:
@@ -672,7 +665,7 @@ func _physics_process(delta: float) -> void:
 	# LAND ÉRZÉKELÉS
 	if not was_on_floor and is_on_floor():
 		create_land_dust(fall_speed)
-		landing = true
+		landing = fall_speed > LAND_ANIMATION_SPEED
 		jump_count = 0
 		air_dash_used = false
 		jump_holding = false
@@ -744,6 +737,7 @@ func start_jump(speed: float, hold_time: float) -> void:
 	is_jump_rising = true
 	jump_buffer_timer = 0.0
 	jump_animation_started = false
+	is_wall_jump_animation = false
 
 
 func get_fall_gravity() -> float:
@@ -896,6 +890,15 @@ func update_slide_speed(direction: float, delta: float) -> void:
 		slide_timer = 0.0
 
 
+# Lejtőn fel és le is ugyanolyan gyorsan mozog, mint vízszintesen.
+# Futószalag szélénél a Godot néha földet jelez, de nulla talajiránnyal.
+# Ilyenkor ez a beállítás hibát írna ki, és egy képkockára megállítana.
+func update_constant_speed() -> void:
+	floor_constant_speed = (
+		not is_on_floor() or get_floor_normal() != Vector2.ZERO
+	)
+
+
 # Gyorsabban haladva messzebb kerül a lejtő, ezért erősebben kell tapadni,
 # különben lefelé pattogna.
 func update_floor_snap(delta: float) -> void:
@@ -903,6 +906,24 @@ func update_floor_snap(delta: float) -> void:
 	var snap := speed * delta * tan(floor_max_angle) + 1.0
 
 	floor_snap_length = snap if get_slope() != 0.0 else minf(snap, MAX_FLAT_SNAP)
+
+
+# A sprite közepe a hitboxé fölé kerül, fali csúszáskor kicsit arrébb.
+func place_sprite() -> void:
+	var gap := facing_direction * WALL_SPRITE_GAP if is_wall_sliding else 0.0
+
+	sprite.position.x = normal_hitbox_position.x - gap
+
+
+# A levegőben dashelve a repülés irányába néz a karakter.
+func get_dash_tilt() -> float:
+	if dash_freeze_left > 0.0:
+		return 0.0
+
+	var limit := deg_to_rad(MAX_DASH_TILT)
+	var tilt := atan2(dash_direction.y, absf(dash_direction.x))
+
+	return clampf(tilt, -limit, limit) * facing_direction
 
 
 # Lejtőn a láb a talajra kerül, slide és dash közben a kép is megdől.
@@ -915,17 +936,21 @@ func fit_sprite_to_slope() -> void:
 	ground_drop = move_toward(ground_drop, half_width * absf(tan(angle)), 2.0)
 
 	var wanted_angle := angle if is_sliding or is_dashing else 0.0
-	sprite.rotation = rotate_toward(sprite.rotation, wanted_angle, 0.2)
+	# Földön a talpa, levegőben a teste közepe körül fordul.
+	var pivot := normal_hitbox_position
 
-	# A talp körül fordul, ne a kép közepe körül.
-	var feet := Vector2(
-		normal_hitbox_position.x,
-		normal_hitbox_position.y + normal_hitbox_size.y / 2.0
-	)
-	var from_feet := Vector2(sprite.position.x, sprite_base_y) - feet
+	if is_on_floor() or is_sliding:
+		sprite.rotation = rotate_toward(sprite.rotation, wanted_angle, 0.2)
+		pivot.y += normal_hitbox_size.y / 2.0
+	elif is_dashing:
+		sprite.rotation = get_dash_tilt()
+	else:
+		sprite.rotation = rotate_toward(sprite.rotation, 0.0, 0.2)
+
+	var from_pivot := Vector2(sprite.position.x, sprite_base_y) - pivot
 
 	sprite.position = (
-		feet + from_feet.rotated(sprite.rotation) + Vector2(0.0, ground_drop)
+		pivot + from_pivot.rotated(sprite.rotation) + Vector2(0.0, ground_drop)
 	)
 
 
@@ -968,13 +993,13 @@ func after_grapple_move() -> void:
 		facing_direction = signf(velocity.x)
 		sprite.flip_h = facing_direction < 0
 
-	sprite.position.x = -8.0 if facing_direction < 0 else 0.0
+	place_sprite()
 	sprite.speed_scale = 1.0
 	was_on_floor = is_on_floor()
 	fit_sprite_to_slope()
 
 	if not bounce_on_landing():
-		play_animation("jump" if velocity.y < 0.0 else "fall")
+		play_animation("swing" if grapple.hooked != null else "fall")
 
 
 # Földről, dash vagy slide közben ugorva az ugrás viszi tovább a lendületet.
@@ -1292,15 +1317,6 @@ func update_animation() -> void:
 	# GROUND SLIDE
 	if is_sliding:
 		play_animation("slide")
-
-		# Az utolsó kocka a felállás: hosszú lejtőn addig fekve marad.
-		if (
-			sprite.animation == "slide"
-			and sprite.frame > SLIDE_LYING_FRAME
-			and slide_timer > SLIDE_GET_UP_TIME
-		):
-			sprite.set_frame_and_progress(SLIDE_LYING_FRAME, 0.0)
-
 		return
 
 	# WALL SLIDE
@@ -1309,20 +1325,24 @@ func update_animation() -> void:
 		return
 
 	# LAND
+	# Aki közben elindul vagy ugrik, annál nem játsszuk végig.
 	if landing:
-		if sprite.animation == "land" and sprite.is_playing():
+		var is_finished := sprite.animation == "land" and not sprite.is_playing()
+
+		if is_on_floor() and absf(velocity.x) <= 10.0 and not is_finished:
+			play_animation("land")
 			return
 
 		landing = false
 
 	# LEVEGŐBEN
 	if not is_on_floor():
-		if velocity.y < 0.0:
-			if jump_count == 2 and sprite.sprite_frames.has_animation("double_jump"):
-				play_animation("double_jump")
-
-			elif not jump_animation_started:
-				play_animation("jump")
+		# A szaltó akkor is végigmegy, ha közben már esik.
+		if sprite.animation == "double_jump" and sprite.is_playing():
+			pass
+		elif velocity.y < 0.0:
+			if not jump_animation_started:
+				play_animation(get_jump_animation(), true)
 				jump_animation_started = true
 		else:
 			play_animation("fall")
@@ -1348,14 +1368,25 @@ func update_animation() -> void:
 			play_animation("idle")
 
 
-func play_animation(animation_name: String) -> void:
+func get_jump_animation() -> String:
+	if is_wall_jump_animation:
+		return "wall_jump"
+
+	return "double_jump" if jump_count == 2 else "jump"
+
+
+# restart: a nem ismétlődő animációt is újrakezdi, ha már lejátszotta.
+func play_animation(animation_name: String, restart := false) -> void:
 	if sprite.sprite_frames == null:
 		return
 
 	if not sprite.sprite_frames.has_animation(animation_name):
 		return
 
-	if sprite.animation != animation_name or not sprite.is_playing():
+	if restart:
+		sprite.stop()
+
+	if sprite.animation != animation_name or restart:
 		sprite.play(animation_name)
 
 
@@ -1481,10 +1512,11 @@ func create_dash_ghost() -> void:
 	ghost.offset = sprite.offset
 	ghost.flip_h = sprite.flip_h
 	ghost.flip_v = sprite.flip_v
+	ghost.texture_filter = sprite.texture_filter
 	ghost.scale = sprite.global_scale
 	ghost.rotation = sprite.global_rotation
 
-	ghost.modulate = Color(0.549, 0.541, 0.52, 0.651)
+	ghost.modulate = Color(0.45, 0.85, 1.0, 0.55)
 	ghost.z_index = sprite.z_index - 1
 
 	# Áll, csak halványul, ezért nem kell a lépések között mozgatni.
@@ -1541,7 +1573,7 @@ func launch(height: float) -> void:
 	landing = false
 	was_on_floor = false
 
-	play_animation("jump")
+	play_animation("jump", true)
 	jump_animation_started = true
 
 
@@ -1601,11 +1633,11 @@ func create_death_particles() -> void:
 	effect.global_position = global_position
 
 	var palette: Array[Color] = [
-		Color("990006ff"),
-		Color("dd3700ff"),
-		Color("ff806fff"),
-		Color("330800ff"),
-		Color("741500ff")
+		Color("3e2f7eff"),
+		Color("2ab2eeff"),
+		Color("f1e3eaff"),
+		Color("04040fff"),
+		Color("43cef3ff")
 	]
 
 	for i in range(14):

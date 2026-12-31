@@ -20,9 +20,13 @@ const MUZZLE := Vector2(0.0, 5.0)
 const HITBOX_WIDTH := 6.0
 const FLICKER_TIME := 0.05
 
-const COLOR_OUTER := Color("a3131f")
-const COLOR_MIDDLE := Color("f0403a")
-const COLOR_CORE := Color("ffe9d6")
+const IMPACT := preload("res://assets/palya/elemek/lezer_becsapodas.png")
+const IMPACT_SIZE := Vector2(32, 16)
+
+const COLOR_GLOW := Color("e0406f38")
+const COLOR_OUTER := Color("8f1f4d")
+const COLOR_MIDDLE := Color("e0406f")
+const COLOR_CORE := Color("ffe3ea")
 
 enum State { OFF, WARNING, FIRING }
 
@@ -116,8 +120,10 @@ func _draw() -> void:
 				draw_dashes()
 
 		State.FIRING:
-			draw_beam(8.0 if is_bright else 6.0, COLOR_OUTER)
-			draw_beam(4.0, COLOR_MIDDLE)
+			draw_beam(13.0 if is_bright else 11.0, COLOR_GLOW)
+			draw_beam(9.0 if is_bright else 8.0, COLOR_GLOW)
+			draw_beam(6.0, COLOR_OUTER)
+			draw_beam(4.4, COLOR_MIDDLE)
 			draw_beam(2.0, COLOR_CORE)
 			draw_impact(is_bright)
 
@@ -146,13 +152,9 @@ func draw_impact(is_bright: bool) -> void:
 	if beam_length >= max_range:
 		return
 
+	var size := IMPACT_SIZE * (1.0 if is_bright else 0.85)
 	var end := MUZZLE.y - beam_length
-	var spread := 8.0 if is_bright else 6.0
-
-	draw_rect(Rect2(-6.0, end, 12.0, 2.0), COLOR_MIDDLE)
-	draw_rect(Rect2(-4.0, end, 8.0, 4.0), COLOR_CORE)
-	draw_rect(Rect2(-spread - 2.0, end + 2.0, 2.0, 2.0), COLOR_MIDDLE)
-	draw_rect(Rect2(spread, end + 4.0, 2.0, 2.0), COLOR_MIDDLE)
+	draw_texture_rect(IMPACT, Rect2(Vector2(-size.x / 2.0, end), size), false)
 
 
 func hit_body(body: Node2D) -> void:

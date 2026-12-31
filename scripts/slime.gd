@@ -8,15 +8,17 @@ extends Area2D
 # Falra 90 (jobb oldal) vagy -90 (bal oldal) fokkal elforgatva való.
 
 const TILE := 32
-const TEXTURE := preload("res://assets/slime.png")
+const TEXTURE := preload("res://assets/palya/elemek/slime.png")
 const CELL_SIZE := Vector2(32, 24)
+# A kép négyszer olyan részletes, mint a pálya pixelei.
+const TEXTURE_SCALE := 4.0
 # A felület ennyivel van a kép teteje alatt.
 const SURFACE_Y := 5.0
 # Csak a blokkon belül érzékel, hogy a mellette állóra ne hasson.
 const HITBOX_DEPTH := 6.0
 
 const BUBBLE_TIME := 2.4
-const BUBBLE_COLOR := Color("f6d6ff")
+const BUBBLE_COLOR := Color("fbe6ff")
 
 ## Hány csempe hosszan fedje be a felületet.
 @export_range(1, 100, 1, "or_greater") var length_in_tiles := 1:
@@ -58,7 +60,10 @@ func _draw() -> void:
 		draw_texture_rect_region(
 			TEXTURE,
 			Rect2(Vector2(i * TILE, -SURFACE_Y), CELL_SIZE),
-			Rect2(Vector2(get_cell(i) * TILE, 0), CELL_SIZE)
+			Rect2(
+				Vector2(get_cell(i) * TILE, 0) * TEXTURE_SCALE,
+				CELL_SIZE * TEXTURE_SCALE
+			)
 		)
 		draw_bubble(i)
 
@@ -81,6 +86,6 @@ func draw_bubble(index: int) -> void:
 	if phase < 0.6:
 		return
 
-	var size := 2.0 if phase < 0.8 else 3.0
+	var radius := 1.0 + (phase - 0.6) * 1.8
 	var x := index * TILE + 9.0 + (index * 7) % 14
-	draw_rect(Rect2(x, 2.0 - size, size, size), BUBBLE_COLOR)
+	draw_circle(Vector2(x, 0.5), radius, BUBBLE_COLOR, true, -1.0, true)

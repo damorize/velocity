@@ -21,7 +21,8 @@
 				"076cb39e-d002-4251-9daf-4e85ccbb076d",
 				"807370aa-408b-4558-9f8b-c6191b09dca0",
 				"dbc44c3e-37f5-40fb-92af-b39893ddea01",
-				"2939fdb9-627e-4b2a-a015-74b78c123c3a"
+				"2939fdb9-627e-4b2a-a015-74b78c123c3a",
+				"32442bae-c7da-48e4-af22-0a89b7597f4f"
 			]
 		},
 		{
@@ -295,6 +296,13 @@
 		{
 			"uuid": "2939fdb9-627e-4b2a-a015-74b78c123c3a",
 			"title": "achievments",
+			"description": "",
+			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
+			"steps": []
+		},
+		{
+			"uuid": "32442bae-c7da-48e4-af22-0a89b7597f4f",
+			"title": "grafikak keszitese",
 			"description": "",
 			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
 			"steps": []

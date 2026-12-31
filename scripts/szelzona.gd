@@ -15,8 +15,8 @@ const VECTORS := {
 	Direction.DOWN: Vector2.DOWN,
 }
 
-const FILL_COLOR := Color(0.85, 0.95, 1.0, 0.07)
-const STREAK_COLOR := Color(0.92, 0.98, 1.0, 0.45)
+const FILL_COLOR := Color(0.55, 0.86, 1.0, 0.08)
+const STREAK_COLOR := Color(0.65, 0.92, 1.0, 0.4)
 const STREAK_HEAD_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 const EDITOR_COLOR := Color(0.92, 0.98, 1.0, 0.8)
 # Ennyi csempénként van egy szélcsík, és ennyivel gyorsabb a szélnél.
@@ -135,7 +135,6 @@ func draw_streak(
 	if not is_horizontal:
 		streak = Rect2(across, along, THICKNESS, length)
 
-	streak = Rect2(streak.position.round(), streak.size.round())
 	draw_rect(streak.intersection(area), color)
 
 

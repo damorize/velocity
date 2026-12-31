@@ -6,13 +6,11 @@ extends StaticBody2D
 
 enum Direction { DOWN_RIGHT, DOWN_LEFT }
 
+const Tema := preload("res://scripts/palya_tema.gd")
 const TILE := 32
-const TEXTURE := preload("res://assets/fufold.png")
-# A csempék helye a képen: fű a talaj fölött, füves teteje, kő, mély föld.
-const GRASS := Vector2(72, 0)
-const TOP := Vector2(36, 0)
-const ROCK := Vector2(36, 36)
-const DEEP := Vector2(36, 72)
+# A sík talaj csempéi, ezeket dönti meg a lejtő. Ekkora részük kell belőlük.
+const SURFACE_TILES := [1, 48, 49, 50]
+const SURFACE_HEIGHT := 24.0
 
 ## Merre lejt.
 @export var direction := Direction.DOWN_RIGHT:
@@ -28,6 +26,10 @@ const DEEP := Vector2(36, 72)
 		update_shape()
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+
+func _enter_tree() -> void:
+	add_to_group("ground_block")
 
 
 func _ready() -> void:
@@ -50,34 +52,49 @@ func update_shape() -> void:
 	queue_redraw()
 
 
-# Egy pixel széles oszlopokból áll, mindegyik a lejtő magasságába tolva.
+# Melyik cellákba ér bele a föld, a bal felső sarokhoz képest (talaj.gd).
+func get_ground_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var slope := float(size_in_tiles.y) / size_in_tiles.x
+
+	for x in size_in_tiles.x:
+		var from_top := x if direction == Direction.DOWN_RIGHT else size_in_tiles.x - 1 - x
+
+		for y in range(floori(from_top * slope + 0.001), size_in_tiles.y):
+			cells.append(Vector2i(x, y))
+
+	return cells
+
+
+# A sík talaj csempéi a lejtő mentén megdöntve, alattuk a föld belseje.
 func _draw() -> void:
-	var size := size_in_tiles * TILE
+	var look := Tema.get_look(self)
+	var size := Vector2(size_in_tiles * TILE)
+	var is_right := direction == Direction.DOWN_RIGHT
+	var start := 0.0 if is_right else size.y
+	var steepness := size.y / size.x * (1.0 if is_right else -1.0)
 
-	for x in size.x:
-		var part := (x + 0.5) / size.x
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(0.0 if is_right else size.x, 0.0), size, Vector2(0.0, size.y)
+	]), Tema.DEEP_COLORS[look])
 
-		if direction == Direction.DOWN_LEFT:
-			part = 1.0 - part
+	for i in size_in_tiles.x:
+		var region := Tema.get_region(SURFACE_TILES[absi(hash(i)) % SURFACE_TILES.size()])
+		region.size.y = SURFACE_HEIGHT * Tema.SHEET_TILE / TILE
+		draw_set_transform_matrix(Transform2D(
+			Vector2(1.0, steepness), Vector2(0.0, 1.0),
+			Vector2(i * TILE, start + i * TILE * steepness)
+		))
+		draw_texture_rect_region(
+			Tema.SHEETS[look], Rect2(0, 0, TILE, SURFACE_HEIGHT), region,
+			Color.WHITE, false, true
+		)
 
-		var surface := roundi(part * size.y)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
-		draw_column(GRASS, x, surface - TILE, size.y)
-		draw_column(TOP, x, surface, size.y)
-		draw_column(ROCK, x, surface + TILE, size.y)
-
-		for y in range(surface + 2 * TILE, size.y, TILE):
-			draw_column(DEEP, x, y, size.y)
-
-
-func draw_column(cell: Vector2, x: int, y: int, bottom: int) -> void:
-	var height := mini(TILE, bottom - y)
-
-	if height <= 0:
-		return
-
-	draw_texture_rect_region(
-		TEXTURE,
-		Rect2(x, y, 1, height),
-		Rect2(cell + Vector2(x % TILE, 0), Vector2(1, height))
+	# A döntés elvékonyítaná a körvonalat, ezért külön húzzuk meg.
+	var inset := Vector2(steepness, -1.0).normalized() * -Tema.OUTLINE_WIDTH / 2.0
+	draw_line(
+		Vector2(0.0, start) + inset, Vector2(size.x, size.y - start) + inset,
+		Tema.INK, Tema.OUTLINE_WIDTH, true
 	)

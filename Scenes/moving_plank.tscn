@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://5qg4trjb40k4"]
 
-[ext_resource type="Texture2D" uid="uid://eryqlmcr6vvg" path="res://assets/plank.png" id="1_ok2yn"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/platform_fuves.png" id="1_ok2yn"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/platform_barlang.png" id="9_barlang"]
+[ext_resource type="Script" path="res://scripts/tema_kep.gd" id="9_tema"]
 [ext_resource type="Script" path="res://scripts/path_mover.gd" id="1_pmovr"]
 
 [sub_resource type="Curve2D" id="Curve2D_77mpi"]
@@ -19,8 +21,14 @@ mover = NodePath("moving_plank")
 z_index = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="moving_plank" unique_id=1065618862]
-texture_filter = 1
+position = Vector2(0, 3.75)
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_ok2yn")
+hframes = 4
+frame = 3
+script = ExtResource("9_tema")
+grass_texture = ExtResource("1_ok2yn")
+cave_texture = ExtResource("9_barlang")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="moving_plank" unique_id=2041363262]
 shape = SubResource("RectangleShape2D_la0b6")

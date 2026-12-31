@@ -26,6 +26,9 @@ const JUMP_BOOST := 330.0
 
 # A kötél a játékos keze magasságából indul.
 const HAND_OFFSET := Vector2(0.0, -12.0)
+# A rajzon itt van a keze jobbra nézve. A kötelet innen húzzuk, a fizika a
+# fentivel számol.
+const DRAWN_HAND_OFFSET := Vector2(9.0, -5.0)
 
 var player: CharacterBody2D
 var target: Node2D = null
@@ -107,6 +110,13 @@ func update(direction: float, delta: float) -> bool:
 
 func get_hand_position() -> Vector2:
 	return player.collision_shape.global_position + HAND_OFFSET
+
+
+func get_drawn_hand_position() -> Vector2:
+	var offset := DRAWN_HAND_OFFSET
+	offset.x *= player.facing_direction
+
+	return player.collision_shape.global_position + offset
 
 
 func set_target(point: Node2D) -> void:
@@ -217,7 +227,7 @@ func swing(direction: float, delta: float) -> void:
 			player.velocity.dot(tangent), -MAX_SPEED, MAX_SPEED
 		)
 
-	hooked.show_rope(get_hand_position(), delta)
+	hooked.show_rope(get_drawn_hand_position(), delta)
 
 
 func release() -> void:

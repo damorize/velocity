@@ -1,26 +1,26 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/cel.gd" id="1_cel"]
-[ext_resource type="Texture2D" path="res://assets/cel.png" id="2_cel"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/celzaszlo.png" id="2_cel"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cel"]
 size = Vector2(20, 60)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cel0"]
 atlas = ExtResource("2_cel")
-region = Rect2(0, 0, 32, 64)
+region = Rect2(0, 0, 128, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cel1"]
 atlas = ExtResource("2_cel")
-region = Rect2(32, 0, 32, 64)
+region = Rect2(128, 0, 128, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cel2"]
 atlas = ExtResource("2_cel")
-region = Rect2(64, 0, 32, 64)
+region = Rect2(256, 0, 128, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cel3"]
 atlas = ExtResource("2_cel")
-region = Rect2(96, 0, 32, 64)
+region = Rect2(384, 0, 128, 256)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_cel"]
 animations = [{
@@ -50,7 +50,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_cel")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-texture_filter = 1
 position = Vector2(0, -16)
+scale = Vector2(0.25, 0.25)
 sprite_frames = SubResource("SpriteFrames_cel")
 autoplay = "default"

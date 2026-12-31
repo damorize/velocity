@@ -1,90 +1,238 @@
 [gd_scene format=3 uid="uid://bn1huwmm03fd"]
 
 [ext_resource type="Script" uid="uid://dgbyqxtsll1q1" path="res://scripts/MainMenu.gd" id="1_06t4h"]
-[ext_resource type="PackedScene" path="res://Scenes/menu_background.tscn" id="2_bgrnd"]
-[ext_resource type="Texture2D" path="res://assets/menu/title.png" id="14_title"]
-[ext_resource type="Texture2D" uid="uid://c2w0204ecjp2m" path="res://assets/Start.png" id="3_jix8l"]
-[ext_resource type="Texture2D" uid="uid://b1bei3xf8ybpe" path="res://assets/Start_hoverd.png" id="4_glbon"]
-[ext_resource type="Texture2D" uid="uid://bwbg5ktovwel8" path="res://assets/Options.png" id="5_nlkkf"]
-[ext_resource type="Texture2D" uid="uid://b0ht8i0rjprql" path="res://assets/Options_hoverd.png" id="6_qe12f"]
-[ext_resource type="Texture2D" uid="uid://begbe1oyd5iu5" path="res://assets/Exit.png" id="7_8qtwp"]
-[ext_resource type="Texture2D" uid="uid://cew0ghicjbb24" path="res://assets/Exit_hoverd.png" id="8_dy7ct"]
-[ext_resource type="Texture2D" path="res://assets/Levels.png" id="9_levls"]
-[ext_resource type="Texture2D" path="res://assets/Levels_hoverd.png" id="10_levlh"]
-[ext_resource type="Theme" path="res://themes/menu_theme.tres" id="11_theme"]
+[ext_resource type="Theme" path="res://themes/fomenu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://scripts/menu_hatter.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/hatter.png" id="4_hatter"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/hatter_maszk.png" id="5_maszk"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/logo.png" id="6_logo"]
+[ext_resource type="Script" path="res://scripts/menu_gomb.gd" id="7_gomb"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_start.png" id="8_start"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_start_kijelolt.png" id="9_start"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_levels.png" id="8_levels"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_levels_kijelolt.png" id="9_levels"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_options.png" id="8_options"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_options_kijelolt.png" id="9_options"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_exit.png" id="8_exit"]
+[ext_resource type="Texture2D" path="res://assets/fomenu/gomb_exit_kijelolt.png" id="9_exit"]
 [ext_resource type="PackedScene" path="res://Scenes/options_panel.tscn" id="12_optns"]
 [ext_resource type="PackedScene" path="res://Scenes/level_select.tscn" id="13_lvsel"]
 
+[sub_resource type="FastNoiseLite" id="Noise_kod"]
+frequency = 0.006
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_kod"]
+seamless = true
+seamless_blend_skirt = 0.3
+noise = SubResource("Noise_kod")
+
+[sub_resource type="ShaderMaterial" id="Material_hatter"]
+shader = ExtResource("3_shader")
+shader_parameter/mask = ExtResource("5_maszk")
+shader_parameter/mist_noise = SubResource("NoiseTexture_kod")
+
 [node name="MainMenu" type="Control" unique_id=479456803]
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_filter = 1
-theme = ExtResource("11_theme")
+theme = ExtResource("2_theme")
 script = ExtResource("1_06t4h")
 
-[node name="Background" parent="." instance=ExtResource("2_bgrnd")]
-
-[node name="Title" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 254.0
-offset_top = 24.0
-offset_right = 1026.0
-offset_bottom = 176.0
+[node name="Background" type="TextureRect" parent="."]
+material = SubResource("Material_hatter")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("14_title")
+texture = ExtResource("4_hatter")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.375
+anchor_right = 0.375
+offset_left = -334.5
+offset_top = 15.0
+offset_right = 339.0
+offset_bottom = 306.0
+mouse_filter = 2
+texture = ExtResource("6_logo")
 expand_mode = 1
 
 [node name="Buttons" type="VBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 900.0
-offset_top = 206.0
-offset_right = 1116.0
-offset_bottom = 582.0
-theme_override_constants/separation = 8
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.7716
+anchor_top = 0.5
+anchor_right = 0.7716
+anchor_bottom = 0.5
+offset_left = -166.0
+offset_top = -150.0
+offset_right = 166.0
+offset_bottom = 136.0
+theme_override_constants/separation = 4
 
 [node name="StartButton" type="TextureButton" parent="Buttons" unique_id=832595934]
-texture_filter = 1
-custom_minimum_size = Vector2(216, 88)
+custom_minimum_size = Vector2(332, 60)
 layout_mode = 2
-texture_normal = ExtResource("3_jix8l")
-texture_hover = ExtResource("4_glbon")
-texture_focused = ExtResource("4_glbon")
-ignore_texture_size = true
-stretch_mode = 0
+script = ExtResource("7_gomb")
+normal_image = ExtResource("8_start")
+selected_image = ExtResource("9_start")
+
+[node name="Normal" type="TextureRect" parent="Buttons/StartButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("8_start")
+expand_mode = 1
+
+[node name="Selected" type="TextureRect" parent="Buttons/StartButton"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("9_start")
+expand_mode = 1
 
 [node name="LevelsButton" type="TextureButton" parent="Buttons"]
-texture_filter = 1
-custom_minimum_size = Vector2(216, 88)
+custom_minimum_size = Vector2(332, 60)
 layout_mode = 2
-texture_normal = ExtResource("9_levls")
-texture_hover = ExtResource("10_levlh")
-texture_focused = ExtResource("10_levlh")
-ignore_texture_size = true
-stretch_mode = 0
+script = ExtResource("7_gomb")
+normal_image = ExtResource("8_levels")
+selected_image = ExtResource("9_levels")
+
+[node name="Normal" type="TextureRect" parent="Buttons/LevelsButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("8_levels")
+expand_mode = 1
+
+[node name="Selected" type="TextureRect" parent="Buttons/LevelsButton"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("9_levels")
+expand_mode = 1
 
 [node name="OptionsButton" type="TextureButton" parent="Buttons" unique_id=530527740]
-texture_filter = 1
-custom_minimum_size = Vector2(216, 88)
+custom_minimum_size = Vector2(332, 60)
 layout_mode = 2
-texture_normal = ExtResource("5_nlkkf")
-texture_hover = ExtResource("6_qe12f")
-texture_focused = ExtResource("6_qe12f")
-ignore_texture_size = true
-stretch_mode = 0
+script = ExtResource("7_gomb")
+normal_image = ExtResource("8_options")
+selected_image = ExtResource("9_options")
+
+[node name="Normal" type="TextureRect" parent="Buttons/OptionsButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("8_options")
+expand_mode = 1
+
+[node name="Selected" type="TextureRect" parent="Buttons/OptionsButton"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("9_options")
+expand_mode = 1
 
 [node name="ExitButton" type="TextureButton" parent="Buttons" unique_id=219779930]
-texture_filter = 1
-custom_minimum_size = Vector2(216, 88)
+custom_minimum_size = Vector2(332, 60)
 layout_mode = 2
-texture_normal = ExtResource("7_8qtwp")
-texture_hover = ExtResource("8_dy7ct")
-texture_focused = ExtResource("8_dy7ct")
-ignore_texture_size = true
-stretch_mode = 0
+script = ExtResource("7_gomb")
+normal_image = ExtResource("8_exit")
+selected_image = ExtResource("9_exit")
+
+[node name="Normal" type="TextureRect" parent="Buttons/ExitButton"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("8_exit")
+expand_mode = 1
+
+[node name="Selected" type="TextureRect" parent="Buttons/ExitButton"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -222.0
+offset_top = -69.0
+offset_right = 222.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("9_exit")
+expand_mode = 1
 
 [node name="Windows" type="Control" parent="."]
 visible = false
@@ -102,7 +250,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.6)
+color = Color(0.03, 0.03, 0.1, 0.65)
 
 [node name="Center" type="CenterContainer" parent="Windows"]
 layout_mode = 1

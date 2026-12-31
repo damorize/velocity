@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bb506c5pqksu7"
+path="res://.godot/imported/nimbrift_font.fnt-ee675b7aa28ce6dd6ea6990e9ad13aee.fontdata"
+
+[deps]
+
+source_file="res://assets/fomenu/nimbrift_font.fnt"
+dest_files=["res://.godot/imported/nimbrift_font.fnt-ee675b7aa28ce6dd6ea6990e9ad13aee.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

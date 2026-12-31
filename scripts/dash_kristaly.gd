@@ -3,7 +3,7 @@ extends Area2D
 # Dash-kristály: a levegőben felvéve azonnal visszatölti a dasht, majd
 # egy idő után újra megjelenik. Ha a dash már töltve van, nem fogy el.
 
-const COLOR := Color("5cf0b0")
+const COLOR := Color("4fe3ab")
 const FLOAT_HEIGHT := 2.0
 const FLOAT_SPEED := 3.0
 
@@ -52,4 +52,4 @@ func pick_up(player: Node2D) -> void:
 # Csak a kép lebeg, a hitbox a helyén marad.
 func _process(delta: float) -> void:
 	float_time += delta
-	sprite.position.y = roundf(sin(float_time * FLOAT_SPEED) * FLOAT_HEIGHT)
+	sprite.position.y = sin(float_time * FLOAT_SPEED) * FLOAT_HEIGHT

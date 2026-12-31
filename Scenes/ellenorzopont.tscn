@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ellenorzopont.png" id="1_ellen"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/ellenorzopont.png" id="1_ellen"]
 [ext_resource type="Script" path="res://scripts/ellenorzopont.gd" id="2_ellen"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ellen"]
@@ -15,6 +15,6 @@ position = Vector2(0, -32)
 shape = SubResource("RectangleShape2D_ellen")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 1
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_ellen")
 hframes = 2

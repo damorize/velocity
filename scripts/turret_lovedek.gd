@@ -1,7 +1,7 @@
 extends Area2D
 
 const LIFETIME := 6.0
-const SPARK_COLOR := Color("f0403a")
+const SPARK_COLOR := Color("e0406f")
 
 var velocity := Vector2.ZERO
 var time_left := LIFETIME

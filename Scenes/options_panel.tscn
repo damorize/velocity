@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://themes/menu_theme.tres" id="1_theme"]
+[ext_resource type="Theme" path="res://themes/fomenu_theme.tres" id="4_ablak"]
 [ext_resource type="Script" path="res://scripts/options_panel.gd" id="2_optns"]
 [ext_resource type="Script" uid="uid://byefv7qlbqk5t" path="res://scripts/fps_label.gd" id="3_fps"]
 
 [node name="OptionsPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(460, 0)
-texture_filter = 1
-theme = ExtResource("1_theme")
+texture_filter = 4
+theme = ExtResource("4_ablak")
 script = ExtResource("2_optns")
 
 [node name="Box" type="VBoxContainer" parent="."]

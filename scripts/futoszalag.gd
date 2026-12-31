@@ -8,14 +8,19 @@ extends StaticBody2D
 enum Direction { LEFT, RIGHT }
 
 const TILE := 32
-const TEXTURE := preload("res://assets/futoszalag.png")
+const TEXTURE := preload("res://assets/palya/elemek/futoszalag.png")
+const ROLLERS := preload("res://assets/palya/elemek/futoszalag_gorgo.png")
+const ARROW := preload("res://assets/palya/elemek/futoszalag_nyil.png")
 
-const ROLLER_SIZE := 14
+# A képek négyszer olyan részletesek, mint a pálya pixelei.
+const TEXTURE_SCALE := 4.0
+const ROLLER_SIZE := 15.0
 const ROLLER_FRAMES := 4
+const ARROW_SIZE := Vector2(10, 14)
 # Ennyi pixelenként van egy bordája a szalagnak.
 const RIB_DISTANCE := 8
-const RIB_COLOR := Color("8a8a98")
-const ARROW_COLOR := Color("f5dc3c")
+const RIB_TOP_COLOR := Color("b3b9ea")
+const RIB_BOTTOM_COLOR := Color("7a82bd")
 
 ## Merre viszi a játékost.
 @export var direction := Direction.RIGHT:
@@ -39,6 +44,12 @@ const ARROW_COLOR := Color("f5dc3c")
 var offset := 0.0
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+
+func _enter_tree() -> void:
+	add_to_group("ground_block")
+	# A levágott sarkai mögé föld kell, ha a talajba van süllyesztve.
+	add_to_group("ground_block_cut")
 
 
 func _ready() -> void:
@@ -75,7 +86,10 @@ func _draw() -> void:
 		draw_texture_rect_region(
 			TEXTURE,
 			Rect2(i * TILE, 0, TILE, TILE),
-			Rect2(get_cell(i) * TILE, 0, TILE, TILE)
+			Rect2(
+				get_cell(i) * TILE * TEXTURE_SCALE, 0,
+				TILE * TEXTURE_SCALE, TILE * TEXTURE_SCALE
+			)
 		)
 
 	draw_ribs()
@@ -94,37 +108,48 @@ func get_cell(index: int) -> int:
 	return 1
 
 
+# Melyik cellákat foglalja el, a bal felső sarokhoz képest (talaj.gd).
+func get_ground_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+
+	for x in length_in_tiles:
+		cells.append(Vector2i(x, 0))
+
+	return cells
+
+
 # Felül a haladás irányába mennek, alul visszafelé.
 func draw_ribs() -> void:
 	var length := length_in_tiles * TILE
-	var top := posmod(int(floor(offset)), RIB_DISTANCE)
-	var bottom := posmod(-int(floor(offset)), RIB_DISTANCE)
+	var top := fposmod(offset, RIB_DISTANCE)
+	var bottom := fposmod(-offset, RIB_DISTANCE)
 
 	for x in range(0, length, RIB_DISTANCE):
-		if x + top >= 4 and x + top <= length - 6:
-			draw_rect(Rect2(x + top, 1, 2, 4), RIB_COLOR)
-		if x + bottom >= 4 and x + bottom <= length - 6:
-			draw_rect(Rect2(x + bottom, 27, 2, 4), RIB_COLOR)
+		if x + top >= 7.0 and x + top <= length - 9.0:
+			draw_rect(Rect2(x + top, 2.0, 2.0, 1.6), RIB_TOP_COLOR)
+		if x + bottom >= 7.0 and x + bottom <= length - 9.0:
+			draw_rect(Rect2(x + bottom, 28.4, 2.0, 1.6), RIB_BOTTOM_COLOR)
 
 
 func draw_rollers() -> void:
 	var frame := posmod(int(floor(offset / 3.0)), ROLLER_FRAMES)
 	var margin := (TILE - ROLLER_SIZE) / 2.0
+	var cell := ROLLER_SIZE * TEXTURE_SCALE
 
 	for i in length_in_tiles:
 		draw_texture_rect_region(
-			TEXTURE,
+			ROLLERS,
 			Rect2(i * TILE + margin, margin, ROLLER_SIZE, ROLLER_SIZE),
-			Rect2(frame * ROLLER_SIZE, TILE, ROLLER_SIZE, ROLLER_SIZE)
+			Rect2(frame * cell, 0, cell, cell)
 		)
 
 
-# Sárga nyilak a görgők között. Egy csempénél nincs köztük hely.
+# Arany nyilak a görgők között. Egy csempénél nincs köztük hely.
 func draw_arrows() -> void:
+	var side := 1.0 if direction == Direction.RIGHT else -1.0
+
 	for i in range(1, length_in_tiles):
-		for row in 7:
-			var tip := 3 - absi(row - 3)
-			var x := tip if direction == Direction.RIGHT else 3 - tip
-			draw_rect(
-				Rect2(i * TILE - 3 + x, 12.5 + row - 0.5, 3, 1), ARROW_COLOR
-			)
+		draw_set_transform(Vector2(i * TILE, TILE / 2.0), 0.0, Vector2(side, 1.0))
+		draw_texture_rect(ARROW, Rect2(-ARROW_SIZE / 2.0, ARROW_SIZE), false)
+
+	draw_set_transform(Vector2.ZERO)

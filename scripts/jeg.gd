@@ -6,9 +6,11 @@ extends StaticBody2D
 # A blokk bal felső sarka a node helye, így rácsra igazítva illik a pályához.
 
 const TILE := 32
-const TEXTURE := preload("res://assets/jeg.png")
-const FROST_HEIGHT := 10
-const OUTLINE := Color("2f6f9e")
+const TEXTURE := preload("res://assets/palya/elemek/jeg_csempe.png")
+const FROST := preload("res://assets/palya/elemek/jeg_dertakaro.png")
+const FROST_HEIGHT := 13.0
+const OUTLINE := Color("0a0b1a")
+const OUTLINE_WIDTH := 2.0
 
 ## A blokk mérete csempében (szélesség, magasság).
 @export var size_in_tiles := Vector2i.ONE:
@@ -19,6 +21,10 @@ const OUTLINE := Color("2f6f9e")
 			update_size()
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+
+func _enter_tree() -> void:
+	add_to_group("ground_block")
 
 
 func _ready() -> void:
@@ -35,26 +41,26 @@ func update_size() -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	var tile_size := Vector2(TILE, TILE)
+# Melyik cellákat foglalja el, a bal felső sarokhoz képest (talaj.gd).
+func get_ground_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
 
 	for y in size_in_tiles.y:
 		for x in size_in_tiles.x:
-			draw_texture_rect_region(
-				TEXTURE,
-				Rect2(Vector2(x, y) * TILE, tile_size),
-				Rect2(Vector2.ZERO, tile_size)
-			)
+			cells.append(Vector2i(x, y))
 
-	var full := Vector2(size_in_tiles * TILE)
-	draw_rect(Rect2(0, 0, 1, full.y), OUTLINE)
-	draw_rect(Rect2(full.x - 1, 0, 1, full.y), OUTLINE)
-	draw_rect(Rect2(0, full.y - 1, full.x, 1), OUTLINE)
+	return cells
+
+
+func _draw() -> void:
+	var tile_size := Vector2(TILE, TILE)
+
+	for cell in get_ground_cells():
+		draw_texture_rect(TEXTURE, Rect2(Vector2(cell) * TILE, tile_size), false)
 
 	# Havas felső perem.
 	for x in size_in_tiles.x:
-		draw_texture_rect_region(
-			TEXTURE,
-			Rect2(x * TILE, 0, TILE, FROST_HEIGHT),
-			Rect2(0, TILE, TILE, FROST_HEIGHT)
-		)
+		draw_texture_rect(FROST, Rect2(x * TILE, 0, TILE, FROST_HEIGHT), false)
+
+	var full := Rect2(Vector2.ZERO, size_in_tiles * TILE)
+	draw_rect(full.grow(-OUTLINE_WIDTH / 2.0), OUTLINE, false, OUTLINE_WIDTH)

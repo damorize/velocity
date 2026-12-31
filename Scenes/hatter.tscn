@@ -6,5 +6,4 @@
 layer = -10
 
 [node name="Tajkep" type="Node2D" parent="."]
-texture_filter = 1
 script = ExtResource("1_hatter")

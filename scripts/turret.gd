@@ -21,8 +21,8 @@ const TURN_SPEED := 10.0
 const RECOIL := 3.0
 const RECOIL_SPEED := 20.0
 
-const COLOR_LOCKING := Color("ffd24a")
-const COLOR_LOCKED := Color("f0403a")
+const COLOR_LOCKING := Color("ffc45a")
+const COLOR_LOCKED := Color("e0406f")
 
 enum State { IDLE, LOCKING, SHOOTING }
 

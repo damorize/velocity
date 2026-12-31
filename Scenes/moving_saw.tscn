@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://o87hsygdhuq"]
 
 [ext_resource type="Script" uid="uid://c6vh1sdf6hhhu" path="res://scripts/moving_saw.gd" id="1_yafdi"]
-[ext_resource type="Texture2D" uid="uid://bkkt5vrxmmc8j" path="res://assets/MovingSaw.png" id="2_tydlw"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/furesz.png" id="2_tydlw"]
 
 [sub_resource type="Curve2D" id="Curve2D_msaw1"]
 resource_local_to_scene = true
@@ -18,7 +18,7 @@ mover = NodePath("Saw")
 collision_layer = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="Saw" unique_id=1472643272]
-texture_filter = 1
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_tydlw")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Saw" unique_id=36349748]

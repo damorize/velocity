@@ -4,7 +4,7 @@ extends Area2D
 # közben megy tovább. Az R és a Restart továbbra is a startra visz vissza.
 # Időmérős pályára való, az állást az Idomero viszi át a halálon.
 
-const COLOR := Color("7cc4ff")
+const COLOR := Color("45dcfa")
 # A játékos lába a talajra kerüljön, a teste pedig a zászló elé.
 const SPAWN_OFFSET := Vector2(4.0, -22.1)
 

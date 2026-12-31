@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/turret_lovedek.gd" id="1_loved"]
-[ext_resource type="Texture2D" path="res://assets/turret_lovedek.png" id="2_loved"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/turret_lovedek.png" id="2_loved"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_loved"]
 radius = 3.0
@@ -13,5 +13,5 @@ script = ExtResource("1_loved")
 shape = SubResource("CircleShape2D_loved")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture_filter = 1
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_loved")

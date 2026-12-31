@@ -37,6 +37,7 @@ func _ready() -> void:
 
 	sprite_frames = player_sprite.sprite_frames
 	scale = player_sprite.global_scale
+	offset = player_sprite.offset
 	texture_filter = player_sprite.texture_filter
 	z_index = player.z_index - 1
 	material = ShaderMaterial.new()

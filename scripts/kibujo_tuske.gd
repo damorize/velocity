@@ -10,9 +10,11 @@ extends Area2D
 ## Ennyivel később kezdi az első kört. Több tüskénél ezzel lehet eltolni az ütemet.
 @export_range(0.0, 30.0, 0.05) var start_delay: float = 0.0
 
-# A tüske helye a képen: a felső 16 pixelsor üres.
-const SPIKE_TOP := 16.0
-const SPIKE_HEIGHT := 16.0
+# A tüske helye a képen: a felső 14 pixelsor üres.
+const SPIKE_TOP := 14.0
+const SPIKE_HEIGHT := 18.0
+# A kép négyszer olyan részletes, mint a pálya pixelei.
+const TEXTURE_SCALE := 4.0
 const TEXTURE_WIDTH := 32.0
 # A fal síkja a jelenet közepéhez képest (fél csempe).
 const WALL_Y := 16.0
@@ -20,7 +22,7 @@ const WALL_Y := 16.0
 const WARNING_HEIGHT := 7.0
 const HITBOX_WIDTH := 22.0
 # A hegyek felett ennyi pixel még nem öl.
-const HITBOX_MARGIN := 5.0
+const HITBOX_MARGIN := 7.0
 
 const EXTEND_SPEED := 260.0
 const RETRACT_SPEED := 70.0
@@ -85,10 +87,13 @@ func change_state(new_state: State, duration: float) -> void:
 
 # Csak a falból kiálló részt rajzolja ki, és a hitbox is akkora.
 func apply_height() -> void:
-	var visible_height := roundf(height)
+	var visible_height := height
 
 	sprite.visible = visible_height > 0.0
-	sprite.region_rect = Rect2(0.0, SPIKE_TOP, TEXTURE_WIDTH, visible_height)
+	sprite.region_rect = Rect2(
+		0.0, SPIKE_TOP * TEXTURE_SCALE,
+		TEXTURE_WIDTH * TEXTURE_SCALE, visible_height * TEXTURE_SCALE
+	)
 	sprite.position = Vector2(-TEXTURE_WIDTH / 2.0, WALL_Y - visible_height)
 
 	var hitbox_height := visible_height - HITBOX_MARGIN

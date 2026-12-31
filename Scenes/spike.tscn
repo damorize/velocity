@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://dmchjbmvl0y36"]
 
 [ext_resource type="Script" uid="uid://b3a5vqnkp1dsi" path="res://scripts/death_block.gd" id="1_7k7bx"]
-[ext_resource type="Texture2D" uid="uid://bfhrkg1n6335a" path="res://assets/Spike.png" id="2_7k7bx"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/tuske_fuves.png" id="2_7k7bx"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/tuske_barlang.png" id="9_barlang"]
+[ext_resource type="Script" path="res://scripts/tema_kep.gd" id="9_tema"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5j5ma"]
 size = Vector2(22, 10)
@@ -14,5 +16,8 @@ position = Vector2(0, 11)
 shape = SubResource("RectangleShape2D_5j5ma")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=364840019]
-texture_filter = 1
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_7k7bx")
+script = ExtResource("9_tema")
+grass_texture = ExtResource("2_7k7bx")
+cave_texture = ExtResource("9_barlang")

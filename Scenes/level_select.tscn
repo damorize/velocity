@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://themes/menu_theme.tres" id="1_theme"]
+[ext_resource type="Theme" path="res://themes/fomenu_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/level_select.gd" id="2_lvsel"]
 
 [node name="LevelSelect" type="PanelContainer"]
-texture_filter = 1
+texture_filter = 4
 theme = ExtResource("1_theme")
 script = ExtResource("2_lvsel")
 tutorial = "res://Scenes/tutorial.tscn"

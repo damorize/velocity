@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/plank.png" id="5_k1ps8"]
 [ext_resource type="PackedScene" path="res://Scenes/moving_saw.tscn" id="6_uwtnv"]
 [ext_resource type="Script" path="res://scripts/moving_saw.gd" id="7_200bs"]
-[ext_resource type="Texture2D" path="res://assets/character/_Idle.png" id="8_bo7vm"]
+[ext_resource type="SpriteFrames" path="res://assets/karakter/karakter.tres" id="8_bo7vm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qldfb"]
 texture = ExtResource("1_eofjh")
@@ -34,84 +34,6 @@ _data = {
 "points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 0)
 }
 point_count = 2
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_t4nht"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(0, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_h83pi"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(120, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oua2g"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(240, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_6dwgt"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(360, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_v1er6"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(480, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_uiop7"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(600, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qqob4"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(720, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_c31k2"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(840, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0s44i"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(960, 0, 120, 80)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_13vq8"]
-atlas = ExtResource("8_bo7vm")
-region = Rect2(1080, 0, 120, 80)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_i4hkl"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_t4nht")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_h83pi")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_oua2g")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_6dwgt")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_v1er6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_uiop7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_qqob4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_c31k2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0s44i")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_13vq8")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 6.0
-}]
 
 [node name="MenuBackground" type="Node2D" unique_id=1559178100]
 texture_filter = 1
@@ -181,8 +103,9 @@ movement_speed = 12.0
 mover = NodePath("Saw")
 
 [node name="Knight" type="AnimatedSprite2D" parent="." unique_id=801291650]
-position = Vector2(400, 320)
-scale = Vector2(4, 4)
-sprite_frames = SubResource("SpriteFrames_i4hkl")
+texture_filter = 4
+position = Vector2(384, 401)
+scale = Vector2(1.25, 1.25)
+sprite_frames = ExtResource("8_bo7vm")
 animation = &"idle"
 autoplay = "idle"
