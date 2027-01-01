@@ -1,9 +1,9 @@
 extends RefCounted
 
-# A pálya témái (füves, barlangos) és a hozzájuk tartozó közös képek, színek.
+# A pálya témái (füves, barlangos, romos) és a hozzájuk tartozó közös képek, színek.
 # A témát a pálya TileMapLayere (talaj.gd) adja meg, minden más tőle kérdezi le.
 
-enum Look { GRASS, CAVE }
+enum Look { GRASS, CAVE, RUINS }
 
 const TILE := 32
 # A képek négyszer olyan részletesek, mint a pálya pixelei.
@@ -13,9 +13,12 @@ const SHEET_COLUMNS := 12
 const SHEETS: Array[Texture2D] = [
 	preload("res://assets/palya/csempek_fuves.png"),
 	preload("res://assets/palya/csempek_barlang.png"),
+	preload("res://assets/palya/csempek_romok.png"),
 ]
 # A föld belsejének színe, ugyanaz, mint a csempéken.
-const DEEP_COLORS: Array[Color] = [Color("1d1530"), Color("10112a")]
+const DEEP_COLORS: Array[Color] = [
+	Color("1d1530"), Color("10112a"), Color("211a33"),
+]
 const INK := Color("0a0b1a")
 const OUTLINE_WIDTH := 2.0
 

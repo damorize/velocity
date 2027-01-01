@@ -3,7 +3,7 @@ extends Node2D
 # Rétegelt háttér: minél távolabbi egy réteg, annál lassabban mozog a
 # kamerával. Saját CanvasLayeren van a pálya mögött, ezért mindig kitölti
 # a képernyőt, akármekkora a pálya vagy az ablak. A pálya témája
-# (talaj.gd) dönti el, hogy füves vagy barlangos.
+# (talaj.gd) dönti el, hogy melyik táj látszik.
 
 const Tema := preload("res://scripts/palya_tema.gd")
 
@@ -20,6 +20,11 @@ const LAYERS := {
 		["res://assets/palya/hatter_barlang_1_melyseg.png", 0.0, 0.0],
 		["res://assets/palya/hatter_barlang_2_oszlopok.png", 0.12, 0.0],
 		["res://assets/palya/hatter_barlang_3_kozeli.png", 0.3, 0.0],
+	],
+	Tema.Look.RUINS: [
+		["res://assets/palya/hatter_romok_1_eg.png", 0.0, 0.0],
+		["res://assets/palya/hatter_romok_2_varos.png", 0.08, 0.04],
+		["res://assets/palya/hatter_romok_3_oszlopok.png", 0.25, 0.1],
 	],
 }
 

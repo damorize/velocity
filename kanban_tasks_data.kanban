@@ -22,15 +22,15 @@
 				"807370aa-408b-4558-9f8b-c6191b09dca0",
 				"dbc44c3e-37f5-40fb-92af-b39893ddea01",
 				"2939fdb9-627e-4b2a-a015-74b78c123c3a",
-				"32442bae-c7da-48e4-af22-0a89b7597f4f"
+				"c4ab1b1e-81e0-416d-8c35-5716881f880a",
+				"a62e03d9-8817-4fde-88c6-14bbd0917bf8",
+				"07a918c1-e213-449e-bd8a-bfe593c9e290"
 			]
 		},
 		{
 			"uuid": "eeb27fba-b256-42a6-8705-d23712fd8f0c",
 			"title": "Doing",
-			"tasks": [
-				"2c9800dd-f84e-404d-bc96-e22d1d7113a5"
-			]
+			"tasks": []
 		},
 		{
 			"uuid": "74a2bc75-ad8d-4056-9d03-a6426ceed557",
@@ -38,10 +38,12 @@
 			"tasks": [
 				"3b11516e-1607-459a-b46d-d97ef607e5ed",
 				"1f43193f-cbc2-48c7-b7b0-2044524fca96",
+				"2c9800dd-f84e-404d-bc96-e22d1d7113a5",
 				"e6c52df5-6133-423b-8e65-69c929d53a08",
 				"8c23eb55-188a-4d3e-af4c-db133363bb5a",
 				"ea80ef65-3882-4e0b-8181-3ecbba729f5b",
 				"54864885-6c4e-4703-aa52-77d983c40cf1",
+				"32442bae-c7da-48e4-af22-0a89b7597f4f",
 				"eb42deb7-61f1-4730-99c8-0bc368222251",
 				"0949bf35-3694-451d-91f2-6a227c2d8588",
 				"9ec7965d-e43d-42e3-abd1-bd3faeae3aa2",
@@ -303,6 +305,27 @@
 		{
 			"uuid": "32442bae-c7da-48e4-af22-0a89b7597f4f",
 			"title": "grafikak keszitese",
+			"description": "",
+			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
+			"steps": []
+		},
+		{
+			"uuid": "c4ab1b1e-81e0-416d-8c35-5716881f880a",
+			"title": "palya témák",
+			"description": "A pályavilágok\nwallpapers.com\n\n\n1. Forgotten Ruins – Elfeledett romok\nKezdő világ\n- Türkiz kristályok, régi kőépítmények, lebegő romok.\n- Alap ugrások, dash és grapple megtanulása.\n- Összeomló platformok és egyszerű mozgó akadályok.\n- Kék és türkiz fények, lila árnyékok.\n\nsteamprofiletools.com\n\n\n2. Neon Foundry – Neon gyár\n- Hatalmas gépek, csövek, mozgó fogaskerekek.\n- Lézerek, présgépek, mozgó platformok.\n- Gyors reakciót és pontos dash használatot igényel.\n- Cián, narancs és magenta színvilág.\n\nmaverickm12.itch.io\n\n\n3. Luminous Wilds – Fénylő vadon\n- Óriási világító növények, gombák és indák.\n- Ugrógombák, ruganyos növények, mozgó indák.\n- A grapple és a lendület kombinálása kerül előtérbe.\n- Türkiz, zöld, lila és rózsaszín.\n\njabali.ai\n\n\n4. Shattered Sky – Törött égbolt\n- Lebegő szigetek, hatalmas szakadékok, portálok.\n- Hosszú grapple-lengések és levegőben végrehajtott kombinációk.\n- Szélcsatornák és gravitációs zónák.\n- Élénk lila, kék és arany.\n\nmicro.fun\n\n\n5. Crystal Depths – Kristálymélység\n- Hatalmas kristálybarlangok és szűk járatok.\n- Törhető kristályok, veszélyes tüskék, szűk grapple útvonalak.\n- Precíziós platforming és időzítés.\n- Erős türkiz fények sötétlila háttérrel.\n\njabali.ai\n\n\n6. The Last Sanctum – Az utolsó szentély\nVégső világ\n- Ősi templomok, lebegő építmények, különleges energiamezők.\n- Az összes korábbi mechanika kombinációja.\n- Nehéz, gyors, összetett pályák.\n- Lila, fehér, türkiz és arany.",
+			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
+			"steps": []
+		},
+		{
+			"uuid": "a62e03d9-8817-4fde-88c6-14bbd0917bf8",
+			"title": "story megirása",
+			"description": "",
+			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
+			"steps": []
+		},
+		{
+			"uuid": "07a918c1-e213-449e-bd8a-bfe593c9e290",
+			"title": "több utvonal bejárható világ",
 			"description": "",
 			"category": "50f31871-59ef-4796-86b8-be5aca0fc622",
 			"steps": []

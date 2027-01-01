@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/terkep_pont.gd" id="1_13xkh"]
+[ext_resource type="Material" path="res://assets/terkep/taj.tres" id="2_vosbb"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_talp.res" id="3_61eeb"]
+[ext_resource type="Material" path="res://assets/terkep/fenyes.tres" id="4_hpov6"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_gyuru_open.res" id="5_5fv6n"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_kozep_open.res" id="6_s6g6m"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_gyuru_selected.res" id="7_b62qd"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_kozep_selected.res" id="8_18nov"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_gyuru_coming_soon.res" id="9_i5cys"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/pont_kozep_coming_soon.res" id="10_3cucg"]
+[ext_resource type="Material" path="res://assets/terkep/felho_kozel.tres" id="11_7c8kk"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/felho_takaro.res" id="12_viv40"]
+
+[sub_resource type="Gradient" id="Gradient_g7jqr"]
+offsets = PackedFloat32Array(0, 1, 0.45)
+colors = PackedColorArray(1, 0.76862746, 0.3529412, 0.5, 1, 0.76862746, 0.3529412, 0, 1, 0.76862746, 0.3529412, 0.175)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_b15bi"]
+gradient = SubResource("Gradient_g7jqr")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p57i0"]
+render_priority = 5
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_b15bi")
+
+[sub_resource type="QuadMesh" id="QuadMesh_883ej"]
+size = Vector2(2.5, 2.5)
+
+[node name="Hely" type="Node3D" unique_id=1876318121]
+script = ExtResource("1_13xkh")
+
+[node name="Talp" type="MeshInstance3D" parent="." unique_id=1397856975]
+material_override = ExtResource("2_vosbb")
+mesh = ExtResource("3_61eeb")
+
+[node name="Open" type="Node3D" parent="." unique_id=96128788]
+
+[node name="Gyuru" type="MeshInstance3D" parent="Open" unique_id=1620547012]
+material_override = ExtResource("4_hpov6")
+mesh = ExtResource("5_5fv6n")
+
+[node name="Kozep" type="MeshInstance3D" parent="Open" unique_id=1998662248]
+material_override = ExtResource("2_vosbb")
+mesh = ExtResource("6_s6g6m")
+
+[node name="Selected" type="Node3D" parent="." unique_id=621870253]
+
+[node name="Gyuru" type="MeshInstance3D" parent="Selected" unique_id=303739707]
+material_override = ExtResource("4_hpov6")
+mesh = ExtResource("7_b62qd")
+
+[node name="Kozep" type="MeshInstance3D" parent="Selected" unique_id=51135270]
+material_override = ExtResource("4_hpov6")
+mesh = ExtResource("8_18nov")
+
+[node name="Feny" type="MeshInstance3D" parent="Selected" unique_id=350657825]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.2, 0)
+material_override = SubResource("StandardMaterial3D_p57i0")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_883ej")
+
+[node name="ComingSoon" type="Node3D" parent="." unique_id=2087313766]
+
+[node name="Gyuru" type="MeshInstance3D" parent="ComingSoon" unique_id=285093296]
+material_override = ExtResource("2_vosbb")
+mesh = ExtResource("9_i5cys")
+
+[node name="Kozep" type="MeshInstance3D" parent="ComingSoon" unique_id=56843870]
+material_override = ExtResource("2_vosbb")
+mesh = ExtResource("10_3cucg")
+
+[node name="Felho" type="MeshInstance3D" parent="ComingSoon" unique_id=776697463]
+material_override = ExtResource("11_7c8kk")
+cast_shadow = 0
+mesh = ExtResource("12_viv40")

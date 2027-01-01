@@ -10,7 +10,7 @@ const GAME_SCENE = "res://Scenes/level.tscn"
 
 @onready var windows: Control = $Windows
 @onready var options_panel: PanelContainer = $Windows/Center/OptionsPanel
-@onready var level_select: PanelContainer = $Windows/Center/LevelSelect
+@onready var level_select: PanelContainer = $Windows/LevelSelect
 
 @onready var menu_buttons: Array[TextureButton] = [
 	start_button, levels_button, options_button, exit_button

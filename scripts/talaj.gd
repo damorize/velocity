@@ -37,7 +37,7 @@ const VARIANTS := {
 }
 const TUFTS := [63, 64, 65, 66]
 
-## Milyen a pálya: füves vagy barlangos. A tüskék, platformok, lejtők és a
+## Milyen a pálya: füves, barlangos vagy romos. A tüskék, platformok, lejtők és a
 ## háttér is ehhez igazodik.
 @export var look: Tema.Look = Tema.Look.GRASS:
 	set(value):
@@ -87,6 +87,10 @@ func _process(delta: float) -> void:
 
 
 func rebuild() -> void:
+	# A szerkesztőben a pálya bezárásakor is szól a csempék változása.
+	if not is_inside_tree():
+		return
+
 	picture.tile_set = get_picture_set(look)
 	picture.clear()
 

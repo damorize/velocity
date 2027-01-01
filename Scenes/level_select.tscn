@@ -2,32 +2,178 @@
 
 [ext_resource type="Theme" path="res://themes/fomenu_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/level_select.gd" id="2_lvsel"]
+[ext_resource type="PackedScene" path="res://Scenes/terkep.tscn" id="3_terkep"]
+
+[sub_resource type="StyleBoxEmpty" id="Empty_root"]
+
+[sub_resource type="StyleBoxFlat" id="Style_label"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.047, 0.13, 0.88)
+skew = Vector2(0.12, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.373, 0.337, 0.678, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_label_selected"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.05, 0.047, 0.13, 0.94)
+skew = Vector2(0.12, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.769, 0.353, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="LevelSelect" type="PanelContainer"]
 texture_filter = 4
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme = ExtResource("1_theme")
+theme_override_styles/panel = SubResource("Empty_root")
 script = ExtResource("2_lvsel")
-tutorial = "res://Scenes/tutorial.tscn"
-levels = Array[String](["res://Scenes/level.tscn", "res://Scenes/level_2.tscn"])
+label_style = SubResource("Style_label")
+selected_label_style = SubResource("Style_label_selected")
 
-[node name="Box" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 20
+[node name="Viewport" type="SubViewport" parent="."]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(1280, 720)
+render_target_update_mode = 0
 
-[node name="Title" type="Label" parent="Box"]
+[node name="Terkep" parent="Viewport" instance=ExtResource("3_terkep")]
+
+[node name="Kep" type="TextureRect" parent="."]
+texture_filter = 2
 layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 2
+
+[node name="Labels" type="Control" parent="Hud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Hud"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 40.0
+offset_right = 400.0
+offset_bottom = 94.0
 theme_type_variation = &"TitleLabel"
 text = "SELECT LEVEL"
-horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Box"]
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 14
-columns = 3
+[node name="Info" type="PanelContainer" parent="Hud"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -364.0
+offset_top = -414.0
+offset_right = -34.0
+offset_bottom = -30.0
+grow_horizontal = 0
+grow_vertical = 0
 
-[node name="BackButton" type="Button" parent="Box"]
-custom_minimum_size = Vector2(240, 48)
+[node name="Box" type="VBoxContainer" parent="Hud/Info"]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Back"
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Hud/Info/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "LEVEL 1"
+
+[node name="Subtitle" type="Label" parent="Hud/Info/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.773, 0.749, 0.933, 1)
+theme_override_font_sizes/font_size = 16
+text = "Moonlit Ruins"
+
+[node name="Picture" type="TextureRect" parent="Hud/Info/Box"]
+custom_minimum_size = Vector2(250, 118)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Best" type="VBoxContainer" parent="Hud/Info/Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Caption" type="Label" parent="Hud/Info/Box/Best"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.561, 0.525, 0.788, 1)
+theme_override_font_sizes/font_size = 15
+text = "BEST TIME"
+
+[node name="Time" type="Label" parent="Hud/Info/Box/Best"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.271, 0.863, 0.98, 1)
+theme_override_font_sizes/font_size = 30
+text = "--:--.--"
+
+[node name="PlayButton" type="Button" parent="Hud/Info/Box"]
+custom_minimum_size = Vector2(250, 50)
+layout_mode = 2
+size_flags_vertical = 10
+focus_neighbor_top = NodePath("../../../BackButton")
+focus_neighbor_bottom = NodePath("../../../BackButton")
+text = "PLAY"
+
+[node name="BackButton" type="Button" parent="Hud"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -76.0
+offset_right = 190.0
+offset_bottom = -30.0
+grow_vertical = 0
+focus_neighbor_top = NodePath("../Info/Box/PlayButton")
+focus_neighbor_bottom = NodePath("../Info/Box/PlayButton")
+text = "BACK"
+
+[node name="Hint" type="Label" parent="Hud"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 225.0
+offset_top = -63.0
+offset_right = 700.0
+offset_bottom = -40.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.773, 0.749, 0.933, 1)
+theme_override_font_sizes/font_size = 16
+text = "ARROWS  MOVE        ENTER  PLAY        ESC  BACK"

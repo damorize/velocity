@@ -1,7 +1,7 @@
 @tool
 extends Sprite2D
 
-# Olyan kép, ami a pálya témájához igazodik (füves vagy barlangos).
+# Olyan kép, ami a pálya témájához igazodik (füves, barlangos vagy romos).
 # A platformoknál a kép négy darabból áll (bal vég, közép, jobb vég, magában
 # álló), és az egymás mellé rakott platformok egybefüggőnek látszanak.
 
@@ -10,12 +10,20 @@ const NEIGHBOR_DISTANCE := 32.0
 
 @export var grass_texture: Texture2D
 @export var cave_texture: Texture2D
+## Üresen hagyva a romok között is a barlangi kép látszik.
+@export var ruins_texture: Texture2D
 ## Az egymás mellé rakott darabok összeérnek (platform). Mozgónál ne kapcsold be.
 @export var joins_neighbors := false
 
 
 func _ready() -> void:
-	texture = cave_texture if Tema.get_look(self) == Tema.Look.CAVE else grass_texture
+	match Tema.get_look(self):
+		Tema.Look.CAVE:
+			texture = cave_texture
+		Tema.Look.RUINS:
+			texture = ruins_texture if ruins_texture != null else cave_texture
+		_:
+			texture = grass_texture
 
 	if joins_neighbors:
 		add_to_group("joined_sprite")
@@ -24,6 +32,10 @@ func _ready() -> void:
 
 
 func join_neighbors() -> void:
+	# A szerkesztőben közben bezárhatták a pályát.
+	if not is_inside_tree():
+		return
+
 	var has_left := false
 	var has_right := false
 
