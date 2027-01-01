@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lava.gd" id="1_lava"]
+
+[node name="Lava" type="Area2D"]
+script = ExtResource("1_lava")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sziget.gd" id="1_sziget"]
+
+[node name="Sziget" type="StaticBody2D"]
+script = ExtResource("1_sziget")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+visible = false

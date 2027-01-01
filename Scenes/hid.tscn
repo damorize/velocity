@@ -6,3 +6,4 @@
 script = ExtResource("1_hid")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+visible = false

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://db756n68lbbol"]
 
-[ext_resource type="Script" path="res://scripts/terkep.gd" id="1_dhhpb"]
+[ext_resource type="Script" uid="uid://c1wufivdahoy5" path="res://scripts/terkep.gd" id="1_dhhpb"]
 [ext_resource type="ArrayMesh" path="res://assets/terkep/open_stone.res" id="2_djq6s"]
 [ext_resource type="ArrayMesh" path="res://assets/terkep/closed_stone.res" id="3_b13tx"]
 [ext_resource type="Material" path="res://assets/terkep/taj.tres" id="4_58gvc"]
@@ -20,19 +20,38 @@
 [ext_resource type="ArrayMesh" path="res://assets/terkep/felhok_elol.res" id="18_s8fyj"]
 [ext_resource type="Material" path="res://assets/terkep/fenyes.tres" id="19_3jcpg"]
 [ext_resource type="PackedScene" path="res://Scenes/terkep_pont.tscn" id="20_f844r"]
-[ext_resource type="Texture2D" path="res://assets/terkep/kep_tutorial.png" id="21_2wp1m"]
-[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_1.png" id="22_rlwoe"]
-[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_2.png" id="23_jufiu"]
-[ext_resource type="SpriteFrames" path="res://assets/karakter/karakter.tres" id="24_nk2rx"]
-[ext_resource type="Shader" path="res://scripts/terkep_korvonal.gdshader" id="25_uof2a"]
+[ext_resource type="Texture2D" uid="uid://ss3jfprpik5q" path="res://assets/terkep/kep_tutorial.png" id="21_2wp1m"]
+[ext_resource type="Texture2D" uid="uid://cfr8fb0b1yj5s" path="res://assets/terkep/kep_level_1.png" id="22_rlwoe"]
+[ext_resource type="Texture2D" uid="uid://1pikg0lmnkst" path="res://assets/terkep/kep_level_2.png" id="23_jufiu"]
+[ext_resource type="SpriteFrames" uid="uid://drk3dvoucwne6" path="res://assets/karakter/karakter.tres" id="24_nk2rx"]
+[ext_resource type="Shader" uid="uid://kufyncjv3oil" path="res://scripts/terkep_korvonal.gdshader" id="25_uof2a"]
+[ext_resource type="Texture2D" uid="uid://diiuj77h0qluu" path="res://assets/terkep/kep_level_3.png" id="r_kep"]
+[ext_resource type="Texture2D" uid="uid://do5d46p25hk8r" path="res://assets/terkep/kep_level_4.png" id="r_kep4"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/kis_szigetek.res" id="r_kis"]
 [ext_resource type="ArrayMesh" path="res://assets/terkep/romok.res" id="r_romok"]
 [ext_resource type="ArrayMesh" path="res://assets/terkep/romos_hid.res" id="r_romos_hid"]
 [ext_resource type="ArrayMesh" path="res://assets/terkep/romos_kristalyok.res" id="r_romos_kristalyok"]
-[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_3.png" id="r_kep"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/lebego_sziget.res" id="r_sziget"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/gomba_erdo.res" id="r_gomba"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/erdo_sziget.res" id="r_erdo_sziget"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/gomba_kalapok.res" id="r_kalapok"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/felho_tenger_2.res" id="r_tenger2"]
+[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_5.png" id="r_kep5"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/jeg_sziget.res" id="r_jeg"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/havas_erdo.res" id="r_havas"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/palota_ablakok.res" id="r_ablak"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/jeg_kristalyok.res" id="r_jkr"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/felho_tenger_3.res" id="r_tenger3"]
+[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_6.png" id="r_kep6"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/vulkan_sziget.res" id="r_vulkan"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/lava_folyam.res" id="r_lava"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/bazalt_oszlopok.res" id="r_bazalt"]
+[ext_resource type="ArrayMesh" path="res://assets/terkep/felho_tenger_4.res" id="r_tenger4"]
+[ext_resource type="Texture2D" path="res://assets/terkep/kep_level_7.png" id="r_kep7"]
 
 [sub_resource type="Gradient" id="Gradient_ppolt"]
-offsets = PackedFloat32Array(0, 1, 0.45)
-colors = PackedColorArray(0.16470589, 0.69803923, 0.93333334, 0.35, 0.16470589, 0.69803923, 0.93333334, 0, 0.16470589, 0.69803923, 0.93333334, 0.1225)
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.16470589, 0.69803923, 0.93333334, 0.35, 0.16470589, 0.69803923, 0.93333334, 0.1225, 0.16470589, 0.69803923, 0.93333334, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_16fq6"]
 gradient = SubResource("Gradient_ppolt")
@@ -75,12 +94,124 @@ size = Vector2(1.05, 1.05)
 [sub_resource type="QuadMesh" id="QuadMesh_8cmg7"]
 size = Vector2(1.35, 1.35)
 
+[sub_resource type="Gradient" id="g_Gradient_x6ty2"]
+offsets = PackedFloat32Array(0, 1, 0.45)
+colors = PackedColorArray(1, 0.6117647, 0.22745098, 0.3, 1, 0.6117647, 0.22745098, 0, 1, 0.6117647, 0.22745098, 0.105)
+
+[sub_resource type="GradientTexture2D" id="g_GradientTexture2D_eclxw"]
+gradient = SubResource("g_Gradient_x6ty2")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="g_StandardMaterial3D_nsfs1"]
+render_priority = 5
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("g_GradientTexture2D_eclxw")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_ei850"]
+size = Vector2(3.8, 3.8)
+
+[sub_resource type="Gradient" id="g_Gradient_hity4"]
+offsets = PackedFloat32Array(0, 1, 0.45)
+colors = PackedColorArray(0.6901961, 0.4862745, 1, 0.3, 0.6901961, 0.4862745, 1, 0, 0.6901961, 0.4862745, 1, 0.105)
+
+[sub_resource type="GradientTexture2D" id="g_GradientTexture2D_l5xsk"]
+gradient = SubResource("g_Gradient_hity4")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="g_StandardMaterial3D_lvqcy"]
+render_priority = 5
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("g_GradientTexture2D_l5xsk")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_cxprr"]
+size = Vector2(3, 3)
+
+[sub_resource type="Gradient" id="g_Gradient_wk8uh"]
+offsets = PackedFloat32Array(0, 1, 0.45)
+colors = PackedColorArray(0.27450982, 0.8627451, 0.9411765, 0.3, 0.27450982, 0.8627451, 0.9411765, 0, 0.27450982, 0.8627451, 0.9411765, 0.105)
+
+[sub_resource type="GradientTexture2D" id="g_GradientTexture2D_6cw7y"]
+gradient = SubResource("g_Gradient_wk8uh")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="g_StandardMaterial3D_dhhpf"]
+render_priority = 5
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("g_GradientTexture2D_6cw7y")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_6afi2"]
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="Gradient" id="g_Gradient_q0nhh"]
+offsets = PackedFloat32Array(0, 1, 0.45)
+colors = PackedColorArray(1, 0.49803922, 0.7529412, 0.3, 1, 0.49803922, 0.7529412, 0, 1, 0.49803922, 0.7529412, 0.105)
+
+[sub_resource type="GradientTexture2D" id="g_GradientTexture2D_wik4r"]
+gradient = SubResource("g_Gradient_q0nhh")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="g_StandardMaterial3D_knh0i"]
+render_priority = 5
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_texture = SubResource("g_GradientTexture2D_wik4r")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_xa1hj"]
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_s41vk"]
+size = Vector2(3, 3)
+
+[sub_resource type="QuadMesh" id="g_QuadMesh_1xbw6"]
+size = Vector2(2.6, 2.6)
+
 [sub_resource type="Curve3D" id="Curve3D_4h272"]
 _data = {
-"points": PackedVector3Array(-0.18571432, 0, -0.11428572, 0.18571432, 0, 0.11428572, -6.3, 0, 1.9, -0.41428572, 0, -0.057142854, 0.41428572, 0, 0.057142854, -5, 0, 2.7, -0.47142857, 0, 0.25714287, 0.47142857, 0, -0.25714287, -3.4, 0, 2.3, -0.45714286, 0, 0.11428571, 0.45714286, 0, -0.11428571, -1.7, 0, 0.9, -0.4714286, 0, -0.2, 0.4714286, 0, 0.2, -0.2, 0, 1.5, -0.51428574, 0, 0.050000004, 0.51428574, 0, -0.050000004, 1.6, 0, 2.3, -0.5142857, 0, 0.11428571, 0.5142857, 0, -0.11428571, 3.4, 0, 1.15, -0.45714283, 0, 0.121428564, 0.45714283, 0, -0.121428564, 5.2, 0, 1.5, -0.25714287, 0, 0.44285712, 0.25714287, 0, -0.44285712, 6.6, 0, 0.3, -0.057142872, 0, 0.27142859, 0.057142872, 0, -0.27142859, 7, 0, -1.6),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(-0.18571432, 0, -0.11428572, 0.18571432, 0, 0.11428572, -6.3, 0, 1.9, -0.41428572, 0, -0.057142854, 0.41428572, 0, 0.057142854, -5, 0, 2.7, -0.47142857, 0, 0.25714287, 0.47142857, 0, -0.25714287, -3.4, 0, 2.3, -0.45714286, 0, 0.11428571, 0.45714286, 0, -0.11428571, -1.7, 0, 0.9, -0.4714286, 0, -0.2, 0.4714286, 0, 0.2, -0.2, 0, 1.5, -0.51428574, 0, 0.050000004, 0.51428574, 0, -0.050000004, 1.6, 0, 2.3, -0.5142857, 0, 0.11428571, 0.5142857, 0, -0.11428571, 3.4, 0, 1.15, -0.45714283, 0, 0.121428564, 0.45714283, 0, -0.121428564, 5.2, 0, 1.5, -0.25714287, 0, 0.44285712, 0.25714287, 0, -0.44285712, 6.6, 0, 0.3, -0.057142872, 0, 0.27142859, 0.057142872, 0, -0.27142859, 7, 0, -1.6, -0.3571, -0.0229, -0.15, 0.3571, 0.0229, 0.15, 8.35, 0, -0.8, -0.3071, -0.0714, 0.0643, 0.3071, 0.0714, -0.0643, 9.5, 0.16, -0.55, -0.2571, -0.12, 0.2929, 0.2571, 0.12, -0.2929, 10.5, 0.5, -1.25, -0.1143, -0.0714, 0.1929, 0.1143, 0.0714, -0.1929, 11.3, 1, -2.6, -0.3286, 0.0914, -0.2286, 0.3286, -0.0914, 0.2286, 12.5, 0.8, -1.9, -0.3429, 0.1143, -0.2571, 0.3429, -0.1143, 0.2571, 13.6, 0.36, -1, -0.3857, 0.0514, -0.2714, 0.3857, -0.0514, 0.2714, 14.9, 0, -0.1, -0.4286, 0, -0.0857, 0.4286, 0, 0.0857, 16.3, 0, 0.9, -0.2286, 0, 0.0571, 0.2286, 0, -0.0571, 17.9, 0, 0.5, -0.4286, 0, -0.1214, 0.4286, 0, 0.1214, 19.3, 0, 1.45, -0.4429, 0, 0.1071, 0.4429, 0, -0.1071, 20.9, 0, 1.35, -0.4714, 0, 0.1286, 0.4714, 0, -0.1286, 22.4, 0, 0.7, -0.5143, 0, -0.0286, 0.5143, 0, 0.0286, 24.2, 0, 0.45, -0.4571, 0, -0.0929, 0.4571, 0, 0.0929, 26, 0, 0.9, -0.3857, 0, 0.0571, 0.3857, 0, -0.0571, 27.4, 0, 1.1, -0.1857, 0, 0.0857, 0.1857, 0, -0.0857, 28.7, 0, 0.5, -0.4714, 0, 0.0214, 0.4714, 0, -0.0214, 30.3, 0, 0.55, -0.4714, 0, -0.0071, 0.4714, 0, 0.0071, 32, 0, 0.35, -0.4571, 0, -0.0214, 0.4571, 0, 0.0214, 33.6, 0, 0.6, -0.4714, 0, 0.0214, 0.4714, 0, -0.0214, 35.2, 0, 0.5, -0.4857, 0, -0.0714, 0.4857, 0, 0.0714, 36.9, 0, 0.45, -0.4714, 0, -0.0214, 0.4714, 0, 0.0214, 38.6, 0, 1, -0.2286, 0, 0.0571, 0.2286, 0, -0.0571, 40.2, 0, 0.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 10
+point_count = 33
+
+[sub_resource type="MultiMesh" id="MultiMesh_8jcfi"]
+transform_format = 1
+instance_count = 67
+mesh = ExtResource("2_djq6s")
+buffer = PackedFloat32Array(1, 0, 0, -5.7538686, 0, 1, 0, 0.58, 0, 0, 1, 2.3082316, 1, 0, 0, -5.5284953, 0, 1, 0, 0.58, 0, 0, 1, 2.4618158, 1, 0, 0, -5.291978, 0, 1, 0, 0.58, 0, 0, 1, 2.5974014, 1, 0, 0, -5.03634, 0, 1, 0, 0.58, 0, 0, 1, 2.689981, 1, 0, 0, -4.76534, 0, 1, 0, 0.58, 0, 0, 1, 2.7055817, 1, 0, 0, -4.4943795, 0, 1, 0, 0.58, 0, 0, 1, 2.6764219, 1, 0, 0, -4.227728, 0, 1, 0, 0.58, 0, 0, 1, 2.619387, 1, 0, 0, -3.9662862, 0, 1, 0, 0.58, 0, 0, 1, 2.5418136, 1, 0, 0, -3.7106805, 0, 1, 0, 0.58, 0, 0, 1, 2.446765, 1, 0, 0, -3.462954, 0, 1, 0, 0.58, 0, 0, 1, 2.3328195, 1, 0, 0, -3.232817, 0, 1, 0, 0.58, 0, 0, 1, 2.187331, 1, 0, 0, -3.0247023, 0, 1, 0, 0.58, 0, 0, 1, 2.0111701, 1, 0, 0, -2.8265264, 0, 1, 0, 0.58, 0, 0, 1, 1.823769, 1, 0, 0, -2.631957, 0, 1, 0, 0.58, 0, 0, 1, 1.6325986, 1, 0, 0, -2.4371116, 0, 1, 0, 0.58, 0, 0, 1, 1.4417098, 1, 0, 0, -2.2375398, 0, 1, 0, 0.58, 0, 0, 1, 1.2557931, 1, 0, 0, -1.0163878, 0, 1, 0, 0.58, 0, 0, 1, 1.0505705, 1, 0, 0, -0.77774024, 0, 1, 0, 0.58, 0, 0, 1, 1.1825819, 1, 0, 0, -0.5427018, 0, 1, 0, 0.58, 0, 0, 1, 1.3210025, 1, 0, 0, -0.30345276, 0, 1, 0, 0.58, 0, 0, 1, 1.4518994, 1, 0, 0, -0.05702246, 0, 1, 0, 0.58, 0, 0, 1, 1.5687128, 1, 0, 0, 0.18140453, 0, 1, 0, 0.58, 0, 0, 1, 1.7011342, 1, 0, 0, 0.41641468, 0, 1, 0, 0.58, 0, 0, 1, 1.8396024, 1, 0, 0, 0.6526146, 0, 1, 0, 0.58, 0, 0, 1, 1.9760202, 1, 0, 0, 0.8935484, 0, 1, 0, 0.58, 0, 0, 1, 2.103826, 1, 0, 0, 1.142873, 0, 1, 0, 0.58, 0, 0, 1, 2.2141511, 1, 0, 0, 1.4045568, 0, 1, 0, 0.58, 0, 0, 1, 2.2894645, 1, 0, 0, 1.6750777, 0, 1, 0, 0.58, 0, 0, 1, 2.2849574, 1, 0, 0, 1.9247551, 0, 1, 0, 0.58, 0, 0, 1, 2.1778388, 1, 0, 0, 2.1516347, 0, 1, 0, 0.58, 0, 0, 1, 2.026648, 1, 0, 0, 2.3666182, 0, 1, 0, 0.58, 0, 0, 1, 1.8587966, 1, 0, 0, 2.5769749, 0, 1, 0, 0.58, 0, 0, 1, 1.6851497, 1, 0, 0, 2.788298, 0, 1, 0, 0.58, 0, 0, 1, 1.5126928, 1, 0, 0, 4.0356426, 0, 1, 0, 0.58, 0, 0, 1, 1.2303956, 1, 0, 0, 4.2939463, 0, 1, 0, 0.58, 0, 0, 1, 1.3179761, 1, 0, 0, 4.5514946, 0, 1, 0, 0.58, 0, 0, 1, 1.4078134, 1, 0, 0, 4.81341, 0, 1, 0, 0.58, 0, 0, 1, 1.4835813, 1, 0, 0, 5.083279, 0, 1, 0, 0.58, 0, 0, 1, 1.5094228, 1, 0, 0, 5.3456416, 0, 1, 0, 0.58, 0, 0, 1, 1.4450305, 1, 0, 0, 5.585765, 0, 1, 0, 0.58, 0, 0, 1, 1.316692, 1, 0, 0, 5.807882, 0, 1, 0, 0.58, 0, 0, 1, 1.1585597, 1, 0, 0, 6.0164104, 0, 1, 0, 0.58, 0, 0, 1, 0.9828505, 1, 0, 0, 6.212117, 0, 1, 0, 0.58, 0, 0, 1, 0.7929528, 1, 0, 0, 6.393741, 0, 1, 0, 0.58, 0, 0, 1, 0.5895608, 1, 0, 0, 6.556023, 0, 1, 0, 0.58, 0, 0, 1, 0.37052917, 1, 0, 0, 6.678592, 0, 1, 0, 0.58, 0, 0, 1, 0.12760064, 1, 0, 0, 6.7594323, 0, 1, 0, 0.58, 0, 0, 1, -0.13274594, 1, 0, 0, 6.819261, 0, 1, 0, 0.58, 0, 0, 1, -0.39883244, 1, 0, 0, 6.867249, 0, 1, 0, 0.58, 0, 0, 1, -0.667329, 1, 0, 0, 6.907804, 0, 1, 0, 0.58, 0, 0, 1, -0.9370612, 1, 0, 0, 7.605825, 0, 1, 0, 0.57104445, 0, 0, 1, -1.3250468, 1, 0, 0, 7.8221846, 0, 1, 0, 0.56990486, 0, 0, 1, -1.1589427, 1, 0, 0, 8.039998, 0, 1, 0, 0.5708368, 0, 0, 1, -0.9947696, 1, 0, 0, 8.268076, 0, 1, 0, 0.576595, 0, 0, 1, -0.84587115, 1, 0, 0, 8.515586, 0, 1, 0, 0.5930243, 0, 0, 1, -0.73380035, 1, 0, 0, 8.771706, 0, 1, 0, 0.61981636, 0, 0, 1, -0.64402914, 1, 0, 0, 9.033093, 0, 1, 0, 0.6549112, 0, 0, 1, -0.5749846, 1, 0, 0, 9.299296, 0, 1, 0, 0.69901264, 0, 0, 1, -0.5388221, 1, 0, 0, 9.562449, 0, 1, 0, 0.7556321, 0, 0, 1, -0.5689146, 1, 0, 0, 9.8032, 0, 1, 0, 0.82274246, 0, 0, 1, -0.67618006, 1, 0, 0, 10.024453, 0, 1, 0, 0.89378154, 0, 0, 1, -0.81867456, 1, 0, 0, 10.2288685, 0, 1, 0, 0.96761346, 0, 0, 1, -0.983354, 1, 0, 0, 10.418938, 0, 1, 0, 1.0441064, 0, 0, 1, -1.1632223, 1, 0, 0, 10.586685, 0, 1, 0, 1.1243956, 0, 0, 1, -1.3623857, 1, 0, 0, 10.7305355, 0, 1, 0, 1.206733, 0, 0, 1, -1.5788932, 1, 0, 0, 10.863135, 0, 1, 0, 1.289541, 0, 0, 1, -1.8024032, 1, 0, 0, 10.990188, 0, 1, 0, 1.3724933, 0, 0, 1, -2.0290675)
+
+[sub_resource type="MultiMesh" id="MultiMesh_2p63r"]
+transform_format = 1
+mesh = ExtResource("3_b13tx")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rkbfe"]
 render_priority = -10
@@ -100,17 +231,45 @@ closed_stone = ExtResource("3_b13tx")
 
 [node name="Taj" type="Node3D" parent="." unique_id=116260936]
 
-[node name="Romok" type="MeshInstance3D" parent="Taj"]
+[node name="LebegoSziget" type="MeshInstance3D" parent="Taj" unique_id=633055287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 1.56, -2.6)
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_sziget")
+
+[node name="KisSzigetek" type="MeshInstance3D" parent="Taj" unique_id=1494368265]
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_kis")
+
+[node name="GombaErdo" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 0.56, 0.5)
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_gomba")
+
+[node name="GombaKalapok" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 0.56, 0.5)
+material_override = ExtResource("19_3jcpg")
+mesh = ExtResource("r_kalapok")
+
+[node name="ErdoSziget" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_erdo_sziget")
+
+[node name="FelhoTenger2" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("14_jl65m")
+cast_shadow = 0
+mesh = ExtResource("r_tenger2")
+
+[node name="Romok" type="MeshInstance3D" parent="Taj" unique_id=1513858271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.56, -2.2)
 material_override = ExtResource("4_58gvc")
 mesh = ExtResource("r_romok")
 
-[node name="RomosHid" type="MeshInstance3D" parent="Taj"]
+[node name="RomosHid" type="MeshInstance3D" parent="Taj" unique_id=347242837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.5, -0.55)
 material_override = ExtResource("4_58gvc")
 mesh = ExtResource("r_romos_hid")
 
-[node name="RomosKristalyok" type="MeshInstance3D" parent="Taj"]
+[node name="RomosKristalyok" type="MeshInstance3D" parent="Taj" unique_id=86561699]
 material_override = ExtResource("12_0mahf")
 mesh = ExtResource("r_romos_kristalyok")
 
@@ -163,6 +322,85 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.950066, 0.7)
 material_override = SubResource("StandardMaterial3D_bncyd")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_8cmg7")
+
+[node name="GombaFeny1" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.026007, 2.2551982, -1.15)
+material_override = SubResource("g_StandardMaterial3D_nsfs1")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_ei850")
+
+[node name="GombaFeny2" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.753729, 1.6575527, -0.95)
+material_override = SubResource("g_StandardMaterial3D_lvqcy")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_cxprr")
+
+[node name="GombaFeny3" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.016834, 1.3230933, -0.55)
+material_override = SubResource("g_StandardMaterial3D_dhhpf")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_6afi2")
+
+[node name="GombaFeny4" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.793694, 1.2747061, 0.25)
+material_override = SubResource("g_StandardMaterial3D_knh0i")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_xa1hj")
+
+[node name="GombaFeny5" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.849533, 1.6278348, 1.3)
+material_override = SubResource("g_StandardMaterial3D_nsfs1")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_s41vk")
+
+[node name="GombaFeny6" type="MeshInstance3D" parent="Taj/Fenyek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.858622, 1.789903, -0.3)
+material_override = SubResource("g_StandardMaterial3D_dhhpf")
+cast_shadow = 0
+mesh = SubResource("g_QuadMesh_1xbw6")
+
+[node name="JegSziget" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_jeg")
+
+[node name="HavasErdo" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 0.56, 0.5)
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_havas")
+
+[node name="PalotaAblakok" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 0.56, 0.5)
+material_override = ExtResource("19_3jcpg")
+mesh = ExtResource("r_ablak")
+
+[node name="JegKristalyok" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 0.56, 0.5)
+material_override = ExtResource("12_0mahf")
+mesh = ExtResource("r_jkr")
+
+[node name="FelhoTenger3" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("14_jl65m")
+cast_shadow = 0
+mesh = ExtResource("r_tenger3")
+
+[node name="VulkanSziget" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_vulkan")
+
+[node name="LavaFolyam" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("19_3jcpg")
+cast_shadow = 0
+mesh = ExtResource("r_lava")
+
+[node name="BazaltOszlopok" type="MeshInstance3D" parent="Taj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 0.56, 0.6)
+material_override = ExtResource("4_58gvc")
+mesh = ExtResource("r_bazalt")
+
+[node name="FelhoTenger4" type="MeshInstance3D" parent="Taj"]
+material_override = ExtResource("14_jl65m")
+cast_shadow = 0
+mesh = ExtResource("r_tenger4")
 
 [node name="Terep" type="MeshInstance3D" parent="Taj" unique_id=292172992]
 material_override = ExtResource("4_58gvc")
@@ -220,9 +458,11 @@ curve = SubResource("Curve3D_4h272")
 
 [node name="KovekNyitva" type="MultiMeshInstance3D" parent="." unique_id=900519959]
 material_override = ExtResource("19_3jcpg")
+multimesh = SubResource("MultiMesh_8jcfi")
 
 [node name="KovekZarva" type="MultiMeshInstance3D" parent="." unique_id=899564263]
 material_override = ExtResource("4_58gvc")
+multimesh = SubResource("MultiMesh_2p63r")
 
 [node name="Helyek" type="Node3D" parent="." unique_id=193754966]
 
@@ -254,6 +494,34 @@ level = "res://Scenes/level_3.tscn"
 title = "LEVEL 3"
 subtitle = "Forgotten Ruins"
 picture = ExtResource("r_kep")
+
+[node name="Level4" parent="Helyek" unique_id=157985682 instance=ExtResource("20_f844r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 1.56, -2.6)
+level = "res://Scenes/level_4.tscn"
+title = "LEVEL 4"
+subtitle = "Floating Islands"
+picture = ExtResource("r_kep4")
+
+[node name="Level5" parent="Helyek" instance=ExtResource("20_f844r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 0.56, 0.5)
+level = "res://Scenes/level_5.tscn"
+title = "LEVEL 5"
+subtitle = "Glowing Forest"
+picture = ExtResource("r_kep5")
+
+[node name="Level6" parent="Helyek" instance=ExtResource("20_f844r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 0.56, 0.5)
+level = "res://Scenes/level_6.tscn"
+title = "LEVEL 6"
+subtitle = "Frozen Empire"
+picture = ExtResource("r_kep6")
+
+[node name="Level7" parent="Helyek" instance=ExtResource("20_f844r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2, 0.56, 0.6)
+level = "res://Scenes/level_7.tscn"
+title = "LEVEL 7"
+subtitle = "Burning Depths"
+picture = ExtResource("r_kep7")
 
 [node name="Karakter" type="AnimatedSprite3D" parent="." unique_id=545013625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.56, 1.9)

@@ -10,6 +10,7 @@ const VOLUME := "volume"
 
 const SHOW_FPS := "show_fps"
 const SHOW_GHOST := "show_ghost"
+const FULLSCREEN := "fullscreen"
 
 
 # Ha még nincs elmentve, bekapcsoltnak számít.
@@ -19,6 +20,15 @@ static func is_on(key: String) -> bool:
 
 static func set_on(key: String, on: bool) -> void:
 	save_value(SECTION, key, on)
+
+
+# Ablakban vagy teljes képernyőn fusson. Mentés nélkül ablakban indul.
+static func is_fullscreen() -> bool:
+	return load_file().get_value(SECTION, FULLSCREEN, false) == true
+
+
+static func set_fullscreen(on: bool) -> void:
+	save_value(SECTION, FULLSCREEN, on)
 
 
 # A fő hangerő százalékban.

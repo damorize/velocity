@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/orias_gomba.gd" id="1_gomba"]
+
+[node name="OriasGomba" type="StaticBody2D"]
+z_index = -1
+script = ExtResource("1_gomba")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+one_way_collision = true

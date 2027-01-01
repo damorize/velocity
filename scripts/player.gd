@@ -1577,6 +1577,18 @@ func launch(height: float) -> void:
 	jump_animation_started = true
 
 
+# Ferdén dobja fel, az oldalirányú lendület a levegőben megmarad.
+func launch_sideways(height: float, side_speed: float) -> void:
+	launch(height)
+	velocity.x = side_speed
+	has_momentum = true
+	has_ice_momentum = false
+
+	if side_speed != 0.0:
+		facing_direction = signf(side_speed)
+		sprite.flip_h = facing_direction < 0
+
+
 # wait_for_floor = false: ha nincs alatta talaj (pl. kiesett a pályáról).
 func die() -> void:
 	if is_dead:

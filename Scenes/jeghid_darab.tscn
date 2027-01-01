@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jeghid_darab.gd" id="1_darab"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/jeghid.png" id="2_kep"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_darab"]
+size = Vector2(32, 7)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_erzekelo"]
+size = Vector2(32, 11)
+
+[node name="JeghidDarab" type="StaticBody2D"]
+script = ExtResource("1_darab")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_darab")
+one_way_collision = true
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 8.5)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_kep")
+hframes = 3
+
+[node name="PlayerDetector" type="Area2D" parent="."]
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerDetector"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_erzekelo")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sullyedo_szikla.gd" id="1_szikla"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/szikla_sullyedo.png" id="2_kep"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_szikla"]
+size = Vector2(92, 8)
+
+[node name="SullyedoSzikla" type="AnimatableBody2D"]
+script = ExtResource("1_szikla")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 18.5)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_kep")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_szikla")
+one_way_collision = true

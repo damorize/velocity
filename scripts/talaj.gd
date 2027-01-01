@@ -3,15 +3,26 @@ extends TileMapLayer
 
 # A pálya talaja. A lerakott csempék adják az ütközést, a kinézetet viszont
 # ez a szkript rakja rájuk: minden csempéhez a szomszédai alapján választ
-# élt és sarkot. Szerkesztéskor elég bármelyik földcsempét használni, a
-# fűcsomó pedig ott látszik, ahova az üres részre fűcsempét teszel.
-# A réteg maga átlátszó (self_modulate), a rajz egy belső, nem mentett réteg.
+# élt és sarkot. Szerkesztéskor csak két csempe van: a föld, és a fűcsomó,
+# amit a föld fölötti üres részre lehet tenni.
+# A réteg maga rejtett (talaj_rejtett.gdshader), a rajz egy belső, nem
+# mentett réteg.
 
 const Tema := preload("res://scripts/palya_tema.gd")
 
-# A régi csempeképen ez a fűcsomó, minden más csempe föld.
+# A csempekészletben ez a fűcsomó, minden más csempe föld.
 const TUFT := Vector2i(2, 0)
 const EDITOR_CHECK_TIME := 0.4
+# Témánként a szerkesztéshez használt csempekészlet.
+const TILE_SETS := [
+	"res://assets/palya/talaj_fuves.tres",
+	"res://assets/palya/talaj_barlang.tres",
+	"res://assets/palya/talaj_romok.tres",
+	"res://assets/palya/talaj_eg.tres",
+	"res://assets/palya/talaj_erdo.tres",
+	"res://assets/palya/talaj_fagy.tres",
+	"res://assets/palya/talaj_lava.tres",
+]
 
 # A szomszédok bitjei: melyik oldal és melyik belső sarok üres.
 const SIDES := {
@@ -37,13 +48,14 @@ const VARIANTS := {
 }
 const TUFTS := [63, 64, 65, 66]
 
-## Milyen a pálya: füves, barlangos vagy romos. A tüskék, platformok, lejtők és a
-## háttér is ehhez igazodik.
+## Milyen a pálya: füves, barlangos, romos, égi, erdei, fagyos vagy lávás. A tüskék,
+## platformok, lejtők és a háttér is ehhez igazodik.
 @export var look: Tema.Look = Tema.Look.GRASS:
 	set(value):
 		look = value
 
 		if is_node_ready():
+			tile_set = load(TILE_SETS[look])
 			rebuild()
 
 # Témánként egy, mert a pályák újratöltésekor is ugyanaz kell.
@@ -52,6 +64,13 @@ static var tile_sets := {}
 var picture: TileMapLayer
 var check_timer := 0.0
 var blocks_hash := 0
+
+# Ami tömör: a földcsempék, és a talajba süllyesztett blokkok.
+var solid := {}
+var blocks := {}
+var cut_blocks := {}
+# A szerkesztőben átrajzolt csempék, képkockánként egyszerre frissülnek.
+var changed_cells := {}
 
 
 func _enter_tree() -> void:
@@ -69,12 +88,12 @@ func _ready() -> void:
 	rebuild()
 	set_process(Engine.is_editor_hint())
 
-	if Engine.is_editor_hint():
-		changed.connect(rebuild)
-
 
 # Csak a szerkesztőben: a talajba rakott blokkok mozgatását is követi.
 func _process(delta: float) -> void:
+	if not changed_cells.is_empty():
+		update_changed_cells()
+
 	check_timer += delta
 
 	if check_timer < EDITOR_CHECK_TIME:
@@ -86,39 +105,74 @@ func _process(delta: float) -> void:
 		rebuild()
 
 
+# A motor hívja, amikor csempék változtak. Játék közben nem kell.
+func _update_cells(coords: Array[Vector2i], _forced_cleanup: bool) -> void:
+	if not Engine.is_editor_hint() or picture == null:
+		return
+
+	for cell in coords:
+		changed_cells[cell] = true
+
+
 func rebuild() -> void:
-	# A szerkesztőben a pálya bezárásakor is szól a csempék változása.
+	# A szerkesztőben a pálya bezárásakor is változhat a téma.
 	if not is_inside_tree():
 		return
 
 	picture.tile_set = get_picture_set(look)
 	picture.clear()
+	changed_cells.clear()
 
-	var blocks := get_block_cells()
+	blocks = get_block_cells()
+	cut_blocks = get_block_cells("ground_block_cut")
 	blocks_hash = hash(blocks)
+	solid = blocks.duplicate()
 
-	# Ami tömör: a földcsempék, és a talajba süllyesztett blokkok.
-	var solid := blocks.duplicate()
-	var ground: Array[Vector2i] = []
-	var tufts: Array[Vector2i] = []
+	var cells := get_used_cells()
 
-	for cell in get_used_cells():
-		if get_cell_atlas_coords(cell) == TUFT:
-			tufts.append(cell)
-		else:
-			ground.append(cell)
+	for cell in cells:
+		if get_cell_atlas_coords(cell) != TUFT:
 			solid[cell] = true
 
-	for cell in ground:
-		put(cell, pick_tile(cell, solid))
+	for cell in cells:
+		paint(cell)
 
-	for cell: Vector2i in get_block_cells("ground_block_cut"):
-		if is_sunken(cell, blocks):
-			put(cell, CELLS[0])
+	for cell: Vector2i in cut_blocks:
+		paint(cell)
 
-	for cell in tufts:
-		if can_grow(cell, solid, blocks):
-			put(cell, TUFTS[pick(cell, TUFTS.size())])
+
+# Csak a változott csempéket és a szomszédaikat rajzolja újra, így nagy
+# pályán is gyors a festés.
+func update_changed_cells() -> void:
+	var to_paint := {}
+
+	for cell: Vector2i in changed_cells:
+		if blocks.has(cell) or is_ground(cell):
+			solid[cell] = true
+		else:
+			solid.erase(cell)
+
+		for x in [-1, 0, 1]:
+			for y in [-1, 0, 1]:
+				to_paint[cell + Vector2i(x, y)] = true
+
+	changed_cells.clear()
+
+	for cell: Vector2i in to_paint:
+		paint(cell)
+
+
+func paint(cell: Vector2i) -> void:
+	if cut_blocks.has(cell) and is_sunken(cell):
+		put(cell, CELLS[0])
+	elif get_cell_source_id(cell) == -1:
+		picture.erase_cell(cell)
+	elif get_cell_atlas_coords(cell) != TUFT:
+		put(cell, pick_tile(cell))
+	elif can_grow(cell):
+		put(cell, TUFTS[pick(cell, TUFTS.size())])
+	else:
+		picture.erase_cell(cell)
 
 
 func put(cell: Vector2i, index: int) -> void:
@@ -127,7 +181,7 @@ func put(cell: Vector2i, index: int) -> void:
 	))
 
 
-func pick_tile(cell: Vector2i, solid: Dictionary) -> int:
+func pick_tile(cell: Vector2i) -> int:
 	var mask := 0
 
 	for bit: int in SIDES:
@@ -152,7 +206,7 @@ func pick_tile(cell: Vector2i, solid: Dictionary) -> int:
 
 
 # Fűcsomó csak sík föld fölé kerül, a szélekről ne lógjon le.
-func can_grow(cell: Vector2i, solid: Dictionary, blocks: Dictionary) -> bool:
+func can_grow(cell: Vector2i) -> bool:
 	if solid.has(cell):
 		return false
 
@@ -172,14 +226,14 @@ func can_grow(cell: Vector2i, solid: Dictionary, blocks: Dictionary) -> bool:
 
 
 # Alatta és az egyik oldalán is föld van.
-func is_sunken(cell: Vector2i, blocks: Dictionary) -> bool:
-	return is_ground(cell + Vector2i.DOWN, blocks) and (
-		is_ground(cell + Vector2i.LEFT, blocks)
-		or is_ground(cell + Vector2i.RIGHT, blocks)
+func is_sunken(cell: Vector2i) -> bool:
+	return is_ground(cell + Vector2i.DOWN) and (
+		is_ground(cell + Vector2i.LEFT)
+		or is_ground(cell + Vector2i.RIGHT)
 	)
 
 
-func is_ground(cell: Vector2i, blocks: Dictionary) -> bool:
+func is_ground(cell: Vector2i) -> bool:
 	return (
 		get_cell_source_id(cell) != -1
 		and get_cell_atlas_coords(cell) != TUFT

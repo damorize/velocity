@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tuskes_inda.gd" id="1_tuske"]
+
+[node name="TuskesInda" type="Area2D"]
+script = ExtResource("1_tuske")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

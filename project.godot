@@ -12,9 +12,9 @@ config_version=5
 
 config/name="NIMBRIFT"
 run/main_scene="uid://bn1huwmm03fd"
-config/features=PackedStringArray("4.7", "Forward Plus")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/2dPlatformer"
+config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
 

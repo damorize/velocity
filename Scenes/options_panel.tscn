@@ -38,6 +38,28 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 step = 5.0
 
+[node name="WindowModeLabel" type="Label" parent="Box"]
+layout_mode = 2
+text = "Window mode"
+
+[node name="WindowModeRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WindowedButton" type="Button" parent="Box/WindowModeRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Windowed"
+
+[node name="FullscreenButton" type="Button" parent="Box/WindowModeRow"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Fullscreen"
+
 [node name="FpsCheckBox" type="CheckBox" parent="Box"]
 layout_mode = 2
 size_flags_horizontal = 0

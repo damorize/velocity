@@ -2,6 +2,8 @@ extends RefCounted
 
 # A játékos kampója: kiválasztja a legjobb kampópontot, és amíg a gomb
 # le van nyomva, a játékos ingaként lendül rajta.
+# Az indákon (inda.gd) ugyanígy lendül, de azokba gomb nélkül kapaszkodik,
+# és ugrással vagy dashsel engedi el őket.
 
 const ACTION := "grapple"
 
@@ -20,6 +22,9 @@ const MAX_SPEED := 560.0
 # Iránnyal akaszkodva legalább ekkora sebességgel indul a lendülés.
 const START_SPEED := 220.0
 const WIND_FACTOR := 2.0
+
+# Az inda virágát ilyen közelről kapja el (pixel).
+const VINE_GRAB_RADIUS := 26.0
 
 const RELEASE_BOOST := 1.1
 const JUMP_BOOST := 330.0
@@ -70,6 +75,12 @@ func update(direction: float, delta: float) -> bool:
 	same_point_timer = maxf(same_point_timer - delta, 0.0)
 
 	if hooked == null:
+		var vine := find_vine()
+
+		if vine != null:
+			attach(vine, direction)
+
+	if hooked == null:
 		set_target(find_target())
 
 		if Input.is_action_just_pressed(ACTION):
@@ -82,7 +93,7 @@ func update(direction: float, delta: float) -> bool:
 		):
 			return false
 
-		attach(direction)
+		attach(target, direction)
 
 	if not is_instance_valid(hooked):
 		hooked = null
@@ -99,7 +110,7 @@ func update(direction: float, delta: float) -> bool:
 		player.move_and_slide()
 		return true
 
-	if not Input.is_action_pressed(ACTION):
+	if not hooked.is_in_group("vine") and not Input.is_action_pressed(ACTION):
 		release()
 		player.move_and_slide()
 		return true
@@ -163,6 +174,23 @@ func find_target() -> Node2D:
 	return best
 
 
+# A levegőben elért inda. Elengedés után egy ideig nem kapja el újra.
+func find_vine() -> Node2D:
+	if player.slide_hitbox_active or player.is_on_floor():
+		return null
+
+	var hand := get_hand_position()
+
+	for vine: Node2D in player.get_tree().get_nodes_in_group("vine"):
+		if vine == last_point and same_point_timer > 0.0:
+			continue
+
+		if hand.distance_to(vine.get_grab_position()) < VINE_GRAB_RADIUS:
+			return vine
+
+	return null
+
+
 func can_see(from: Vector2, to: Vector2) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(from, to)
 	query.exclude = [player.get_rid()]
@@ -170,8 +198,9 @@ func can_see(from: Vector2, to: Vector2) -> bool:
 	return player.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-func attach(direction: float) -> void:
-	hooked = target
+func attach(point: Node2D, direction: float) -> void:
+	set_target(null)
+	hooked = point
 	buffer_timer = 0.0
 
 	var rope := get_hand_position() - hooked.global_position

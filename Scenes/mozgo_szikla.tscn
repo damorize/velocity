@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mozgo_szikla.gd" id="1_mozgo"]
+[ext_resource type="Texture2D" path="res://assets/palya/elemek/szikla_mozgo.png" id="2_kep"]
+
+[sub_resource type="Curve2D" id="Curve2D_ut"]
+resource_local_to_scene = true
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_szikla"]
+size = Vector2(92, 8)
+
+[node name="MozgoSzikla" type="Path2D" node_paths=PackedStringArray("mover")]
+curve = SubResource("Curve2D_ut")
+script = ExtResource("1_mozgo")
+mover = NodePath("Szikla")
+
+[node name="Szikla" type="AnimatableBody2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Szikla"]
+position = Vector2(0, 18.5)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_kep")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Szikla"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_szikla")
+one_way_collision = true

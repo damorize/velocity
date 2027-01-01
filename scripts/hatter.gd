@@ -26,25 +26,65 @@ const LAYERS := {
 		["res://assets/palya/hatter_romok_2_varos.png", 0.08, 0.04],
 		["res://assets/palya/hatter_romok_3_oszlopok.png", 0.25, 0.1],
 	],
+	Tema.Look.SKY: [
+		["res://assets/palya/hatter_eg_1_eg.png", 0.0, 0.0],
+		["res://assets/palya/hatter_eg_2_szigetek.png", 0.08, 0.02],
+		["res://assets/palya/hatter_eg_3_felhok.png", 0.22, 0.05],
+	],
+	# Magasra mászik a pálya, ezért az erdő is csak oldalra mozog.
+	Tema.Look.FOREST: [
+		["res://assets/palya/hatter_erdo_1_kod.png", 0.0, 0.0],
+		["res://assets/palya/hatter_erdo_2_fak.png", 0.08, 0.0],
+		["res://assets/palya/hatter_erdo_3_kozeli.png", 0.22, 0.0],
+	],
+	Tema.Look.FROZEN: [
+		["res://assets/palya/hatter_fagy_1_eg.png", 0.0, 0.0],
+		["res://assets/palya/hatter_fagy_2_palota.png", 0.08, 0.0],
+		["res://assets/palya/hatter_fagy_3_fenyok.png", 0.22, 0.0],
+	],
+	Tema.Look.LAVA: [
+		["res://assets/palya/hatter_lava_1_melyseg.png", 0.0, 0.0],
+		["res://assets/palya/hatter_lava_2_oszlopok.png", 0.08, 0.0],
+		["res://assets/palya/hatter_lava_3_kozeli.png", 0.22, 0.0],
+	],
 }
+
+# Hóesés a fagyos, felszálló parázs a lávás pályán: sebesség és szín.
+const FLAKES := {
+	Tema.Look.FROZEN: [Vector2(-70.0, 130.0), Color(1, 1, 1, 0.75)],
+	Tema.Look.LAVA: [Vector2(25.0, -95.0), Color(1.0, 0.62, 0.28, 0.7)],
+}
+const FLAKE_COUNT := 110
+# Ennyire mozognak a kamerával.
+const FLAKE_PARALLAX := 0.5
 
 ## A talaj magassága a pályán. Ha a kamera itt van, a táj az alaphelyén áll.
 @export var ground_y := 750.0
 
 var layers: Array = []
 var camera_position := Vector2.ZERO
+var flakes: Array = []
+var flake_picture: ImageTexture
+var time := 0.0
 
 
 func _ready() -> void:
 	# A kamera után fusson, különben egy képkockával lemaradna.
 	process_priority = 100
 
+	flakes = FLAKES.get(Tema.get_look(self), [])
+
+	if not flakes.is_empty():
+		flake_picture = make_flake()
+
 	# Csak a szükséges téma képeit tölti be.
 	for layer: Array in LAYERS[Tema.get_look(self)]:
 		layers.append([load(layer[0]), layer[1], layer[2]])
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	time += delta
+
 	# A ténylegesen kirajzolt nézet közepe, a lépések közti simítással együtt.
 	if get_viewport().get_camera_2d() != null:
 		camera_position = (
@@ -61,6 +101,28 @@ func _draw() -> void:
 			layer[0],
 			camera_position.x * layer[1],
 			(ground_y - camera_position.y) * layer[2]
+		)
+
+	if not flakes.is_empty():
+		draw_flakes()
+
+
+# Minden pehelynek állandó helye és mérete van, csak az idő viszi őket.
+func draw_flakes() -> void:
+	var screen := get_viewport_rect().size
+
+	for i in FLAKE_COUNT:
+		# 0.35 és 1 közötti közelség: a közeli pehely nagyobb és gyorsabb.
+		var depth := 0.35 + 0.65 * fposmod(i * 0.618, 1.0)
+		var start := Vector2(fposmod(i * 0.7549, 1.0), fposmod(i * 0.5698, 1.0)) * screen
+		var moved: Vector2 = (
+			flakes[0] * time * depth - camera_position * 2.0 * FLAKE_PARALLAX * depth
+		)
+		moved.x += sin(time * 1.3 + i) * 14.0
+		var size := Vector2.ONE * (2.4 + 5.2 * depth)
+		draw_texture_rect(
+			flake_picture, Rect2((start + moved).posmodv(screen) - size / 2.0, size),
+			false, flakes[1]
 		)
 
 
@@ -97,3 +159,15 @@ func draw_layer(texture: Texture2D, scroll: float, rise: float) -> void:
 		index += 1
 
 	draw_set_transform(Vector2.ZERO)
+
+
+# Egy fehér pötty. Közös képből a sok pehely sokkal gyorsabb, mint körönként.
+func make_flake() -> ImageTexture:
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+
+	for x in 16:
+		for y in 16:
+			var distance := Vector2(x - 7.5, y - 7.5).length()
+			image.set_pixel(x, y, Color(1, 1, 1, clampf(8.0 - distance, 0.0, 1.0)))
+
+	return ImageTexture.create_from_image(image)
